@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useAnimation } from 'framer-motion';
 import { playReelStop } from '../utils/sound';
 
-const CELL_HEIGHT = 124;
+const CELL_HEIGHT = 188;
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 interface SlotReelProps {
@@ -113,18 +113,18 @@ export function SlotReel({
 
   return (
     <div
-      className={`relative flex-1 min-w-[52px] max-w-[118px] rounded-2xl overflow-hidden bg-gradient-to-b from-slate-100 via-white to-slate-200 border-4 transition-all duration-300 shadow-[inset_0_8px_16px_rgba(0,0,0,0.35)] ${
+      className={`relative flex-1 min-w-[54px] max-w-[220px] rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-b from-slate-200 via-white to-slate-200 border-4 sm:border-[5px] transition-all duration-300 shadow-[inset_0_12px_24px_rgba(0,0,0,0.35)] ${
         showLockedGlow
-          ? 'border-ny-gold shadow-[0_0_24px_rgba(255,215,0,0.65),inset_0_8px_16px_rgba(0,0,0,0.25)]'
+          ? 'border-ny-gold shadow-[0_0_32px_rgba(255,215,0,0.8),inset_0_10px_20px_rgba(0,0,0,0.2)]'
           : isSpinning
-          ? 'border-amber-400/70'
+          ? 'border-amber-400/80'
           : 'border-slate-600'
       }`}
       style={{ height: CELL_HEIGHT }}
     >
       {/* Top & bottom cylindrical reel shadow */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-black/35 to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-black/35 to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/40 to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/40 to-transparent z-10" />
 
       {/* Center payline subtle guide */}
       <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-red-500/15 z-0" />
@@ -137,9 +137,9 @@ export function SlotReel({
           <div
             key={`${spinId}-${reelIndex}-${idx}`}
             style={{ height: CELL_HEIGHT }}
-            className={`w-full flex items-center justify-center font-black select-none tabular-nums tracking-tight ${
-              digit === ' ' ? 'text-transparent' : 'text-slate-900'
-            } text-5xl sm:text-6xl md:text-7xl drop-shadow-sm`}
+            className={`w-full flex items-center justify-center font-black select-none tabular-nums leading-none tracking-tight ${
+              digit === ' ' ? 'text-transparent' : 'text-slate-950'
+            } text-6xl sm:text-8xl md:text-[7.25rem] lg:text-[8.75rem] drop-shadow-sm`}
           >
             {digit}
           </div>

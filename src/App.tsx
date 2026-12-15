@@ -15,11 +15,12 @@ import {
   getDocs,
   deleteDoc,
 } from 'firebase/firestore';
-import { Dices, Trophy, Wifi, WifiOff } from 'lucide-react';
+import { Dices, Settings, Trophy, Wifi, WifiOff } from 'lucide-react';
 import type { ActivePage, DrawConfig, WinnerRecord } from './types';
 import { formatSlotNumber } from './utils/numberUtils';
 import { SlotMachineView } from './components/SlotMachineView';
 import { CheckWinnersView } from './components/CheckWinnersView';
+import { SettingsView } from './components/SettingsView';
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
@@ -45,6 +46,7 @@ const DEFAULT_CONFIG: DrawConfig = {
   endNumber: 100,
   padDigits: true,
   digitCount: 3,
+  prizeLabel: '',
   updatedAt: new Date().toISOString(),
 };
 
@@ -63,6 +65,7 @@ function loadInitialConfig(): DrawConfig {
         endNumber: parsed.endNumber,
         padDigits: parsed.padDigits ?? true,
         digitCount: parsed.digitCount,
+        prizeLabel: parsed.prizeLabel ?? '',
         updatedAt: parsed.updatedAt ?? new Date().toISOString(),
       };
     }
@@ -90,8 +93,12 @@ function getInitialPage(): ActivePage {
   if (typeof window === 'undefined') return 'slot';
   const hash = window.location.hash.toLowerCase();
   const params = new URLSearchParams(window.location.search);
-  if (hash === '#winners' || hash === '#check' || params.get('page') === 'winners') {
+  const pageParam = params.get('page');
+  if (hash === '#winners' || hash === '#check' || pageParam === 'winners') {
     return 'winners';
+  }
+  if (hash === '#settings' || pageParam === 'settings') {
+    return 'settings';
   }
   return 'slot';
 }
@@ -119,7 +126,12 @@ export default function App() {
 
   const navigateTo = useCallback((page: ActivePage) => {
     setActivePage(page);
-    const targetHash = page === 'winners' ? '#winners' : '#slot';
+    const targetHash =
+      page === 'winners'
+        ? '#winners'
+        : page === 'settings'
+        ? '#settings'
+        : '#slot';
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash);
     }
@@ -169,8 +181,12 @@ export default function App() {
             typeof remote.endNumber === 'number' &&
             typeof remote.digitCount === 'number'
           ) {
-            setConfig(remote);
-            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(remote));
+            const normalized: DrawConfig = {
+              ...remote,
+              prizeLabel: remote.prizeLabel ?? '',
+            };
+            setConfig(normalized);
+            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(normalized));
           }
         }
       },
@@ -204,8 +220,12 @@ export default function App() {
 
   const handleSaveConfig = useCallback(
     async (nextConfig: DrawConfig) => {
-      setConfig(nextConfig);
-      localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(nextConfig));
+      const sanitized: DrawConfig = {
+        ...nextConfig,
+        prizeLabel: nextConfig.prizeLabel ?? '',
+      };
+      setConfig(sanitized);
+      localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(sanitized));
       if (!user) return;
       try {
         const configRef = doc(
@@ -217,7 +237,7 @@ export default function App() {
           'slot_config',
           'main'
         );
-        await setDoc(configRef, nextConfig);
+        await setDoc(configRef, sanitized);
       } catch (err) {
         console.error('Failed to save config to Firestore:', err);
       }
@@ -336,97 +356,118 @@ export default function App() {
     <div className="min-h-screen bg-gradient-to-b from-[#050d1a] via-ny-blue to-[#061224] text-white font-sans relative overflow-x-hidden">
       {/* Decorative Background Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 -right-24 w-80 h-80 bg-red-600/10 rounded-full blur-3xl" />
+        <div className="absolute -top-32 left-1/4 w-[28rem] h-[28rem] bg-yellow-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-[26rem] h-[26rem] bg-red-600/10 rounded-full blur-3xl" />
       </div>
 
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-lg border-b border-yellow-500/20">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-300 via-ny-gold to-amber-600 flex items-center justify-center text-slate-950 shadow-lg">
-              <Dices size={22} />
-            </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
-                Lucky Slot Machine
-              </h1>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <span>ระบบสุ่มเลขรางวัล NSRU</span>
-                <span>•</span>
-                {isOnlineSynced ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-400">
-                    <Wifi size={11} /> ซิงค์ออนไลน์
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-slate-400">
-                    <WifiOff size={11} /> บันทึกในเครื่อง
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Page Tabs */}
-          <nav className="flex items-center gap-2 bg-slate-900 p-1 rounded-2xl border border-slate-800">
-            <button
-              type="button"
-              onClick={() => navigateTo('slot')}
-              className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                activePage === 'slot'
-                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Dices size={16} />
-              <span>สุ่มรางวัล Slot</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('winners')}
-              className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                activePage === 'winners'
-                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Trophy size={16} />
-              <span>เช็คเลขที่ถูกรางวัล</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
-                  activePage === 'winners'
-                    ? 'bg-slate-950/20 text-slate-950'
-                    : 'bg-ny-gold/20 text-ny-gold'
-                }`}
-              >
-                {winners.length}
-              </span>
-            </button>
-          </nav>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="relative z-10 pt-6 sm:pt-8">
-        {activePage === 'slot' ? (
+      {activePage === 'slot' ? (
+        <div className="relative z-10">
           <SlotMachineView
             config={config}
             winners={winners}
-            onSaveConfig={handleSaveConfig}
+            isOnlineSynced={isOnlineSynced}
             onAddWinner={handleAddWinner}
-            onResetWinners={handleResetWinners}
             onGoToWinners={() => navigateTo('winners')}
+            onGoToSettings={() => navigateTo('settings')}
           />
-        ) : (
-          <CheckWinnersView
-            config={config}
-            winners={winners}
-            onRestoreNumber={handleRestoreNumber}
-            onResetWinners={handleResetWinners}
-            onGoToSlot={() => navigateTo('slot')}
-          />
-        )}
-      </main>
+        </div>
+      ) : (
+        <>
+          {/* Header for Winners & Settings Views */}
+          <header className="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-lg border-b border-yellow-500/20">
+            <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-300 via-ny-gold to-amber-600 flex items-center justify-center text-slate-950 shadow-lg">
+                  <Dices size={22} />
+                </div>
+                <div>
+                  <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                    Lucky Slot Machine
+                  </h1>
+                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <span>ระบบสุ่มเลขรางวัล NSRU</span>
+                    <span>•</span>
+                    {isOnlineSynced ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-400">
+                        <Wifi size={11} /> ซิงค์ออนไลน์
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-slate-400">
+                        <WifiOff size={11} /> บันทึกในเครื่อง
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <nav className="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('slot')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all"
+                >
+                  <Dices size={16} />
+                  <span>หน้าจอสล็อต (Full)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('winners')}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    activePage === 'winners'
+                      ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  }`}
+                >
+                  <Trophy size={16} />
+                  <span>เช็คเลขที่ถูกรางวัล</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                      activePage === 'winners'
+                        ? 'bg-slate-950/20 text-slate-950'
+                        : 'bg-ny-gold/20 text-ny-gold'
+                    }`}
+                  >
+                    {winners.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('settings')}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    activePage === 'settings'
+                      ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  }`}
+                >
+                  <Settings size={16} />
+                  <span>ตั้งค่า</span>
+                </button>
+              </nav>
+            </div>
+          </header>
+
+          <main className="relative z-10 pt-6 sm:pt-8">
+            {activePage === 'winners' ? (
+              <CheckWinnersView
+                config={config}
+                winners={winners}
+                onRestoreNumber={handleRestoreNumber}
+                onResetWinners={handleResetWinners}
+                onGoToSlot={() => navigateTo('slot')}
+              />
+            ) : (
+              <SettingsView
+                config={config}
+                winners={winners}
+                onSaveConfig={handleSaveConfig}
+                onResetWinners={handleResetWinners}
+                onGoToSlot={() => navigateTo('slot')}
+                onGoToWinners={() => navigateTo('winners')}
+              />
+            )}
+          </main>
+        </>
+      )}
     </div>
   );
 }
