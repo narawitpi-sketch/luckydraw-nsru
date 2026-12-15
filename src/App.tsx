@@ -377,9 +377,11 @@ export default function App() {
           <header className="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-lg border-b border-yellow-500/20">
             <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-300 via-ny-gold to-amber-600 flex items-center justify-center text-slate-950 shadow-lg">
-                  <Dices size={22} />
-                </div>
+                <img
+                  src="/Lucky%20Slot.png"
+                  alt="Lucky Slot NSRU"
+                  className="w-11 h-11 rounded-xl bg-white p-0.5 object-contain shadow-lg shrink-0"
+                />
                 <div>
                   <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
                     Lucky Slot Machine
