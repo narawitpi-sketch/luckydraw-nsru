@@ -353,11 +353,13 @@ export function SlotMachineView({
           {/* Outer Arcade Cabinet */}
           <div className="relative rounded-[2.25rem] sm:rounded-[2.75rem] p-4 sm:p-7 lg:p-8 bg-gradient-to-b from-red-700 via-red-800 to-red-950 border-[5px] border-ny-gold shadow-[0_25px_90px_rgba(0,0,0,0.75),0_0_60px_rgba(255,215,0,0.22)]">
             {/* Top Marquee Sign */}
-            <div className="relative mx-auto max-w-lg -mt-10 sm:-mt-14 mb-5 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 rounded-2xl p-1 shadow-[0_8px_30px_rgba(234,179,8,0.5)]">
-              <div className="bg-slate-950 rounded-xl px-6 py-2.5 text-center">
-                <div className="text-xl sm:text-3xl lg:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-ny-gold to-amber-400">
-                  ★ LUCKY SLOT MACHINE ★
-                </div>
+            <div className="relative mx-auto w-fit max-w-full -mt-10 sm:-mt-14 mb-5 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 rounded-2xl p-1 shadow-[0_8px_30px_rgba(234,179,8,0.5)]">
+              <div className="bg-slate-950 rounded-xl px-4 sm:px-8 py-2.5 flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap">
+                <span className="text-ny-gold text-base sm:text-2xl lg:text-3xl shrink-0">★</span>
+                <span className="text-base sm:text-2xl md:text-3xl lg:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-ny-gold to-amber-400">
+                  HAPPY NEW YEAR NSRU
+                </span>
+                <span className="text-ny-gold text-base sm:text-2xl lg:text-3xl shrink-0">★</span>
               </div>
             </div>
 
