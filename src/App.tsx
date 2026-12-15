@@ -1,22 +1,35 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInAnonymously, onAuthStateChanged, type User } from 'firebase/auth';
-import { 
-  getFirestore, collection, doc, setDoc, getDoc, 
-  onSnapshot, updateDoc, getDocs, deleteDoc
+import {
+  getAuth,
+  signInAnonymously,
+  onAuthStateChanged,
+  type User,
+} from 'firebase/auth';
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  onSnapshot,
+  getDocs,
+  deleteDoc,
 } from 'firebase/firestore';
-import { Gift, Smartphone, UserPlus, Trophy, PartyPopper, RefreshCw, Sparkles, Settings, Star } from 'lucide-react';
-import { motion, useAnimation } from 'framer-motion';
+import { Dices, Trophy, Wifi, WifiOff } from 'lucide-react';
+import type { ActivePage, DrawConfig, WinnerRecord } from './types';
+import { formatSlotNumber } from './utils/numberUtils';
+import { SlotMachineView } from './components/SlotMachineView';
+import { CheckWinnersView } from './components/CheckWinnersView';
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
-    apiKey: "AIzaSyD8vFAEhmjSZlrVw8PgkKVvxqaQ1_7deWc",
-    authDomain: "luckydraw-nsru.firebaseapp.com",
-    projectId: "luckydraw-nsru",
-    storageBucket: "luckydraw-nsru.firebasestorage.app",
-    messagingSenderId: "113585240182",
-    appId: "1:113585240182:web:41f6b8b26f60bd177d4757",
-    measurementId: "G-LJF5RZRSEC"
+  apiKey: 'AIzaSyD8vFAEhmjSZlrVw8PgkKVvxqaQ1_7deWc',
+  authDomain: 'luckydraw-nsru.firebaseapp.com',
+  projectId: 'luckydraw-nsru',
+  storageBucket: 'luckydraw-nsru.firebasestorage.app',
+  messagingSenderId: '113585240182',
+  appId: '1:113585240182:web:41f6b8b26f60bd177d4757',
+  measurementId: 'G-LJF5RZRSEC',
 };
 
 const app = initializeApp(firebaseConfig);
@@ -24,416 +37,396 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const appId = 'my-new-year-party';
 
-// --- Type Definitions ---
-interface Participant {
-  id: string;
-  name: string;
-  phone: string;
-  hasWon: boolean;
-  timestamp: string;
-}
+const LOCAL_CONFIG_KEY = 'nsru_slot_config_v1';
+const LOCAL_WINNERS_KEY = 'nsru_slot_winners_v1';
 
-interface FormDataState {
-  name: string;
-  phone: string;
-}
-
-// --- Animation Constants ---
-// เพิ่มความสูงเป็น 150px เพื่อให้สระภาษาไทย (ใ, ไ, โ, ์) ไม่โดนตัด
-const ITEM_HEIGHT = 150; 
-const VISIBLE_ITEMS = 1; 
-const CONTAINER_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS; 
-
-// --- Helper Functions ---
-const shuffleArray = <T,>(array: T[]): T[] => {
-  return array.slice().sort(() => Math.random() - 0.5);
+const DEFAULT_CONFIG: DrawConfig = {
+  startNumber: 1,
+  endNumber: 100,
+  padDigits: true,
+  digitCount: 3,
+  updatedAt: new Date().toISOString(),
 };
 
-// --- Component ---
-export default function NewYearRaffle() {
+function loadInitialConfig(): DrawConfig {
+  try {
+    const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
+    if (!raw) return DEFAULT_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<DrawConfig>;
+    if (
+      typeof parsed.startNumber === 'number' &&
+      typeof parsed.endNumber === 'number' &&
+      typeof parsed.digitCount === 'number'
+    ) {
+      return {
+        startNumber: parsed.startNumber,
+        endNumber: parsed.endNumber,
+        padDigits: parsed.padDigits ?? true,
+        digitCount: parsed.digitCount,
+        updatedAt: parsed.updatedAt ?? new Date().toISOString(),
+      };
+    }
+  } catch {
+    // Ignore invalid local storage
+  }
+  return DEFAULT_CONFIG;
+}
+
+function loadInitialWinners(): WinnerRecord[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_WINNERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as WinnerRecord[];
+    if (Array.isArray(parsed)) {
+      return parsed.sort((a, b) => b.round - a.round);
+    }
+  } catch {
+    // Ignore invalid local storage
+  }
+  return [];
+}
+
+function getInitialPage(): ActivePage {
+  if (typeof window === 'undefined') return 'slot';
+  const hash = window.location.hash.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  if (hash === '#winners' || hash === '#check' || params.get('page') === 'winners') {
+    return 'winners';
+  }
+  return 'slot';
+}
+
+export default function App() {
   const [user, setUser] = useState<User | null>(null);
-  const [mode, setMode] = useState<'register' | 'projector'>('register');
-  const [participants, setParticipants] = useState<Participant[]>([]);
-  const [myRegistration, setMyRegistration] = useState<Participant | null>(null);
-  const [isSpinning, setIsSpinning] = useState<boolean>(false);
-  const [showConfetti, setShowConfetti] = useState<boolean>(false);
-  const [winner, setWinner] = useState<Participant | null>(null);
-  const [reelNames, setReelNames] = useState<Participant[]>([]);
-  
-  const animationControls = useAnimation();
+  const [isOnlineSynced, setIsOnlineSynced] = useState<boolean>(false);
+  const [activePage, setActivePage] = useState<ActivePage>(getInitialPage);
+  const [config, setConfig] = useState<DrawConfig>(loadInitialConfig);
+  const [winners, setWinners] = useState<WinnerRecord[]>(loadInitialWinners);
+  const winnersRef = useRef<WinnerRecord[]>(winners);
 
-  // Form State
-  const [formData, setFormData] = useState<FormDataState>({ name: '', phone: '' });
-  const [error, setError] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [isAdminMenuOpen, setIsAdminMenuOpen] = useState<boolean>(false);
-  const [isPasswordPromptVisible, setIsPasswordPromptVisible] = useState<boolean>(false);
-  const [passwordInput, setPasswordInput] = useState<string>('');
-  const [passwordError, setPasswordError] = useState<string>('');
-
-  // Filter out winners
-  const eligibleParticipants = useMemo(() => participants.filter(p => !p.hasWon), [participants]);
-
-  const handleGoToProjector = () => {
-    setIsPasswordPromptVisible(true);
-  };
-
-  const handlePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (passwordInput === "nsru@2026") {
-      setMode('projector');
-      setIsPasswordPromptVisible(false);
-      setPasswordInput('');
-      setPasswordError('');
-    } else {
-      setPasswordError("รหัสผ่านไม่ถูกต้อง!");
-      setPasswordInput('');
-    }
-  };
-
-  // 1. Auth & Initial Setup
   useEffect(() => {
-    signInAnonymously(auth).catch(error => console.error("Auth Error", error));
-    const unsubscribe = onAuthStateChanged(auth, (u) => setUser(u));
-    const savedPhone = localStorage.getItem('raffle_phone');
-    if (savedPhone) {
-        setFormData(prev => ({ ...prev, phone: savedPhone }));
-    }
-    return () => unsubscribe();
+    winnersRef.current = winners;
+  }, [winners]);
+
+  // Hash navigation sync
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(getInitialPage());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // 2. Data Syncing (Participants)
+  const navigateTo = useCallback((page: ActivePage) => {
+    setActivePage(page);
+    const targetHash = page === 'winners' ? '#winners' : '#slot';
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+  }, []);
+
+  // 1. Firebase Anonymous Auth
+  useEffect(() => {
+    signInAnonymously(auth).catch((err) => {
+      console.error('Firebase Auth Error:', err);
+    });
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+    });
+    return () => unsub();
+  }, []);
+
+  // 2. Real-time Firestore sync (Config & Winners)
   useEffect(() => {
     if (!user) return;
-    const q = collection(db, 'artifacts', appId, 'public', 'data', 'participants');
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Participant));
-      setParticipants(data);
-    });
-    return () => unsubscribe();
+
+    const configRef = doc(
+      db,
+      'artifacts',
+      appId,
+      'public',
+      'data',
+      'slot_config',
+      'main'
+    );
+    const winnersCol = collection(
+      db,
+      'artifacts',
+      appId,
+      'public',
+      'data',
+      'slot_winners'
+    );
+
+    const unsubConfig = onSnapshot(
+      configRef,
+      (snap) => {
+        setIsOnlineSynced(true);
+        if (snap.exists()) {
+          const remote = snap.data() as DrawConfig;
+          if (
+            typeof remote.startNumber === 'number' &&
+            typeof remote.endNumber === 'number' &&
+            typeof remote.digitCount === 'number'
+          ) {
+            setConfig(remote);
+            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(remote));
+          }
+        }
+      },
+      (err) => {
+        console.error('Config snapshot error:', err);
+        setIsOnlineSynced(false);
+      }
+    );
+
+    const unsubWinners = onSnapshot(
+      winnersCol,
+      (snap) => {
+        setIsOnlineSynced(true);
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<WinnerRecord, 'id'>) }))
+          .sort((a, b) => b.round - a.round);
+        setWinners(list);
+        localStorage.setItem(LOCAL_WINNERS_KEY, JSON.stringify(list));
+      },
+      (err) => {
+        console.error('Winners snapshot error:', err);
+        setIsOnlineSynced(false);
+      }
+    );
+
+    return () => {
+      unsubConfig();
+      unsubWinners();
+    };
   }, [user]);
 
-  // 3. Check My Status
-  useEffect(() => {
-    if (!user || !formData.phone) return;
-    const myDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', formData.phone);
-    const unsubscribe = onSnapshot(myDocRef, (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data() as Participant;
-        setMyRegistration(data);
-        localStorage.setItem('raffle_phone', formData.phone);
-        localStorage.setItem('raffle_name', data.name);
-        if (data.hasWon) {
-           setShowConfetti(true);
-        }
+  const handleSaveConfig = useCallback(
+    async (nextConfig: DrawConfig) => {
+      setConfig(nextConfig);
+      localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(nextConfig));
+      if (!user) return;
+      try {
+        const configRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'slot_config',
+          'main'
+        );
+        await setDoc(configRef, nextConfig);
+      } catch (err) {
+        console.error('Failed to save config to Firestore:', err);
       }
-    });
-    return () => unsubscribe();
-  }, [user, formData.phone]);
+    },
+    [user]
+  );
 
-  // --- Actions ---
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.phone) {
-      setError('กรุณากรอกข้อมูลให้ครบถ้วน');
-      return;
-    }
-    setError('');
-    setLoading(true);
-
-    try {
-      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', formData.phone);
-      if (!(await getDoc(docRef)).exists()) {
-         const newParticipant: Omit<Participant, 'id'> = {
-           name: formData.name,
-           phone: formData.phone,
-           hasWon: false,
-           timestamp: new Date().toISOString()
-         };
-         await setDoc(docRef, newParticipant);
-      }
-      localStorage.setItem('raffle_phone', formData.phone);
-    } catch (err) {
-      console.error(err);
-      setError('เกิดข้อผิดพลาด กรุณาลองใหม่');
-    } finally {
-      setLoading(false);
-    }
-  };
-  
-  const startSpin = () => {
-    if (eligibleParticipants.length < 1) {
-      alert("ไม่มีผู้เข้าร่วมที่ยังไม่ได้รับรางวัลเหลือแล้ว!");
-      return;
-    }
-
-    setIsSpinning(true);
-    setShowConfetti(false);
-    setWinner(null);
-    animationControls.set({ y: 0 }); // Reset position
-
-    // 1. เลือกผู้ชนะไว้ล่วงหน้า
-    const selectedWinner = eligibleParticipants[Math.floor(Math.random() * eligibleParticipants.length)];
-    setWinner(selectedWinner);
-    
-    // 2. สร้าง "Reel" หรือสายพานรายชื่อยาวๆ
-    let tempReel: Participant[] = [];
-    
-    // 2.1 ช่วงหมุนเล่น (Filler)
-    const loops = eligibleParticipants.length < 10 ? 30 : 5;
-    
-    for (let i = 0; i < loops; i++) {
-        tempReel = [...tempReel, ...shuffleArray(eligibleParticipants)];
-    }
-
-    // 2.2 ใส่ผู้ชนะลงไปที่ตำแหน่ง "เกือบสุดท้าย"
-    const winnerIndex = tempReel.length; // ตำแหน่งที่จะใส่ผู้ชนะ
-    tempReel.push(selectedWinner);
-
-    // 2.3 ใส่ตัวหลอกต่อท้ายอีกสัก 4 คน
-    const paddingCount = 4; 
-    const paddingItems = shuffleArray(eligibleParticipants).slice(0, paddingCount);
-    tempReel = [...tempReel, ...paddingItems];
-
-    setReelNames(tempReel);
-
-    // 3. คำนวณระยะทางที่จะเลื่อน (Pixels)
-    const targetY = -(winnerIndex * ITEM_HEIGHT);
-
-    // 4. เริ่ม Animation
-    animationControls.start({
-      y: targetY,
-      transition: {
-        duration: 6, // หมุนนาน 6 วินาที
-        ease: [0.15, 0.85, 0.35, 1],
-      }
-    }).then(() => {
-        handleAnimationComplete(selectedWinner);
-    });
-  };
-
-  const handleAnimationComplete = (confirmedWinner: Participant) => {
-      setIsSpinning(false);
-      setShowConfetti(true);
-      if(confirmedWinner) {
-        const winnerRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', confirmedWinner.id);
-        updateDoc(winnerRef, { hasWon: true });
-      }
-  };
-
-  const resetWinners = async () => {
-    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะรีเซ็ตสถานะผู้ชนะทั้งหมด?")) return;
-    try {
-        const updates = participants.filter(p => p.hasWon).map(p => updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', p.id), { hasWon: false }));
-        await Promise.all(updates);
-        setWinner(null);
-        setShowConfetti(false);
-        setIsAdminMenuOpen(false);
-        animationControls.set({ y: 0 }); 
-        alert("รีเซ็ตสถานะผู้ชนะสำเร็จ!");
-    } catch (e: unknown) {
-        if (e instanceof Error) alert("รีเซ็ตไม่สำเร็จ: " + e.message);
-    }
-  };
-  
-  const resetData = async () => {
-    const pass = prompt("การกระทำนี้จะลบข้อมูลทั้งหมดและไม่สามารถย้อนกลับได้! \nกรุณาใส่รหัสผ่านผู้ดูแลระบบเพื่อยืนยัน:");
-    if (pass !== "nsru@2026") {
-        if (pass !== null) alert("รหัสผ่านไม่ถูกต้อง! การลบข้อมูลถูกยกเลิก");
+  const handleAddWinner = useCallback(
+    async (winningNumber: number, prize?: string) => {
+      if (winnersRef.current.some((w) => w.number === winningNumber)) {
         return;
-    }
-    
+      }
+
+      const id = String(winningNumber);
+      const formattedNumber = formatSlotNumber(
+        winningNumber,
+        config.digitCount,
+        config.padDigits
+      );
+      const maxRound = winnersRef.current.reduce(
+        (m, w) => Math.max(m, w.round),
+        0
+      );
+      const nextRound = maxRound + 1;
+      const drawnAt = new Date().toISOString();
+
+      const record: WinnerRecord = {
+        id,
+        number: winningNumber,
+        formattedNumber,
+        round: nextRound,
+        drawnAt,
+        ...(prize ? { prize } : {}),
+      };
+
+      const nextWinners = [record, ...winnersRef.current];
+      winnersRef.current = nextWinners;
+      setWinners(nextWinners);
+      localStorage.setItem(LOCAL_WINNERS_KEY, JSON.stringify(nextWinners));
+
+      if (!user) return;
+      try {
+        const payload: Omit<WinnerRecord, 'id'> = {
+          number: winningNumber,
+          formattedNumber,
+          round: nextRound,
+          drawnAt,
+          ...(prize ? { prize } : {}),
+        };
+        const winnerRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'slot_winners',
+          id
+        );
+        await setDoc(winnerRef, payload);
+      } catch (err) {
+        console.error('Failed to save winner to Firestore:', err);
+      }
+    },
+    [config.digitCount, config.padDigits, user]
+  );
+
+  const handleRestoreNumber = useCallback(
+    async (winner: WinnerRecord) => {
+      setWinners((prev) => {
+        const updated = prev.filter((w) => w.id !== winner.id);
+        localStorage.setItem(LOCAL_WINNERS_KEY, JSON.stringify(updated));
+        return updated;
+      });
+
+      if (!user) return;
+      try {
+        const winnerRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'slot_winners',
+          winner.id
+        );
+        await deleteDoc(winnerRef);
+      } catch (err) {
+        console.error('Failed to restore winner in Firestore:', err);
+      }
+    },
+    [user]
+  );
+
+  const handleResetWinners = useCallback(async () => {
+    setWinners([]);
+    localStorage.setItem(LOCAL_WINNERS_KEY, JSON.stringify([]));
+
+    if (!user) return;
     try {
-        const querySnapshot = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'participants'));
-        await Promise.all(querySnapshot.docs.map((docSnap) => deleteDoc(docSnap.ref)));
-        window.location.reload();
-    } catch(e: unknown) {
-        if (e instanceof Error) alert("ลบข้อมูลไม่สำเร็จ: " + e.message);
+      const winnersCol = collection(
+        db,
+        'artifacts',
+        appId,
+        'public',
+        'data',
+        'slot_winners'
+      );
+      const snap = await getDocs(winnersCol);
+      await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    } catch (err) {
+      console.error('Failed to reset winners in Firestore:', err);
     }
-  };
+  }, [user]);
 
-  // --- Views ---
-
-  if (mode === 'projector') {
-    return (
-      <div className="min-h-screen bg-ny-blue text-white flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
-        {/* Ornaments */}
-        <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-             <div className="absolute top-10 left-10 text-6xl text-ny-gold animate-pulse">✨</div>
-             <div className="absolute bottom-20 right-20 text-8xl text-ny-gold animate-bounce">🎁</div>
-        </div>
-
-        {/* Admin Menu */}
-        <div className="absolute top-4 right-4 z-30">
-            <button onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)} className="bg-gray-800/90 backdrop-blur-sm p-3 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors" aria-label="เมนูผู้ดูแล">
-                <Settings size={20} />
-            </button>
-            {isAdminMenuOpen && (
-                 <div className="absolute top-14 right-0 bg-gray-900/90 backdrop-blur-sm p-4 text-white text-sm rounded-lg shadow-lg w-64 border border-gray-700">
-                      <h3 className="font-bold mb-3 border-b border-gray-600 pb-2">เมนูผู้ดูแล</h3>
-                      <div className="flex flex-col gap-2">
-                          <button onClick={resetWinners} className="bg-yellow-600 py-2 rounded hover:bg-yellow-500 w-full text-center flex items-center justify-center gap-2 transition-colors"><RefreshCw size={14}/> รีเซ็ตผู้ชนะ</button>
-                          <button onClick={resetData} className="bg-red-800 py-2 rounded hover:bg-red-700 w-full text-center flex items-center justify-center gap-2 transition-colors"><RefreshCw size={14}/> ล้างข้อมูลทั้งหมด</button>
-                          <div className="h-px bg-gray-600 my-2"></div>
-                          <button onClick={() => setMode('register')} className="bg-gray-600 py-2 rounded hover:bg-gray-500 w-full text-center flex items-center justify-center gap-1 transition-colors"><Smartphone size={14}/> กลับไปหน้าลงทะเบียน</button>
-                      </div>
-                 </div>
-            )}
-        </div>
-
-        <div className="z-10 w-full max-w-4xl text-center flex flex-col items-center">
-          <h1 className="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-ny-gold to-yellow-400 mb-8 drop-shadow-lg">
-            🎉 จับรางวัลปีใหม่ 2026 🎉
-          </h1>
-
-          {/* --- The Vertical Slot Machine (Single View) --- */}
-          <div className="relative mb-10 w-full max-w-md">
-            
-            {/* Machine Frame */}
-            <div className="bg-gradient-to-br from-gray-700 to-gray-900 p-4 rounded-3xl shadow-2xl border-4 border-ny-gold relative">
-                
-                {/* Viewport Window */}
-                <div 
-                    className="w-full bg-white rounded-xl shadow-inner overflow-hidden relative border-4 border-red-500/80"
-                    style={{ height: CONTAINER_HEIGHT }}
-                >
-                    {/* The Moving Reel */}
-                    <motion.div
-                        className="flex flex-col items-center w-full"
-                        animate={animationControls}
-                    >
-                        {/* Initial State (Placeholder) */}
-                        {!isSpinning && reelNames.length === 0 && (
-                            <div className="flex items-center justify-center h-full w-full text-gray-400">
-                                <div style={{ height: ITEM_HEIGHT }} className="flex items-center justify-center text-5xl font-bold text-gray-800 w-full py-4 leading-normal">พร้อมสุ่ม</div>
-                            </div>
-                        )}
-
-                        {/* Actual Names */}
-                        {reelNames.map((p, i) => (
-                            <div 
-                                key={`${p.id}-${i}`} 
-                                style={{ height: ITEM_HEIGHT }}
-                                // เพิ่ม py-4 และเปลี่ยน leading เป็น normal เพื่อป้องกันสระลอยตัด
-                                className="w-full flex items-center justify-center text-center font-bold text-5xl px-4 text-gray-800 leading-normal py-4"
-                            >
-                                <span className="truncate w-full">{p.name}</span>
-                            </div>
-                        ))}
-                    </motion.div>
-                </div>
-            </div>
-
-            {/* Stats */}
-            <div className="mt-4 flex justify-between items-center px-4 text-sm">
-                 <div className="text-gray-300 font-semibold bg-black/30 px-3 py-1 rounded-full">ผู้เข้าร่วม: {participants.length} คน</div>
-                 <div className="text-gray-300 font-semibold bg-black/30 px-3 py-1 rounded-full">แจกแล้ว: {participants.filter(p=>p.hasWon).length} คน</div>
-            </div>
-          </div>
-
-
-          <div className="flex gap-4 justify-center">
-             <button onClick={startSpin} disabled={isSpinning || eligibleParticipants.length === 0} className={`px-12 py-6 rounded-full text-2xl font-bold shadow-lg transition-all transform hover:-translate-y-1 active:translate-y-1 ${isSpinning ? 'bg-gray-500 cursor-not-allowed text-gray-300' : 'bg-gradient-to-b from-ny-gold to-yellow-600 text-black border-b-4 border-yellow-800 hover:brightness-110'}`}>
-               {isSpinning ? 'กำลังหมุน...' : '🕹️ สุ่มรางวัล!'}
-             </button>
-          </div>
-          
-          {showConfetti && winner && (
-             <div className="mt-8 animate-bounce z-30">
-                <div className="text-2xl text-ny-gold mb-2 flex items-center justify-center gap-3"><Star/> ขอแสดงความยินดีกับ <Star/></div>
-                <div className="text-5xl font-bold text-black bg-ny-gold/90 px-8 py-4 rounded-xl inline-block backdrop-blur-sm border-2 border-yellow-300 shadow-[0_0_30px_rgba(234,179,8,0.6)]">
-                    {winner.name}
-                </div>
-                <div className="text-lg text-gray-300 mt-2">เบอร์โทร: {winner.phone.substring(0, 3)}-xxxx-{winner.phone.substring(winner.phone.length - 3)}</div>
-             </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // --- Registration View ---
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-4 font-sans text-slate-800 relative">
-      {isPasswordPromptVisible && (
-        <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm">
-            <h3 className="text-xl font-bold text-slate-800 mb-4">เข้าสู่โหมดผู้ดูแล</h3>
-            <form onSubmit={handlePasswordSubmit}>
-              <p className="text-sm text-slate-600 mb-4">กรุณาใส่รหัสผ่านเพื่อดำเนินการต่อ</p>
-              {passwordError && <div className="bg-red-100 text-red-700 p-3 rounded-lg text-sm mb-4 border border-red-200">{passwordError}</div>}
-              <input type="password" className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ny-gold focus:border-transparent outline-none transition" placeholder="******" value={passwordInput} onChange={(e) => setPasswordInput(e.target.value)} autoFocus />
-              <div className="flex gap-4 mt-6">
-                <button type="button" onClick={() => { setIsPasswordPromptVisible(false); setPasswordInput(''); setPasswordError(''); }} className="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 rounded-lg transition-colors">ยกเลิก</button>
-                <button type="submit" className="w-full bg-ny-blue hover:bg-blue-900 text-white font-bold py-2 rounded-lg transition-colors">ยืนยัน</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
-        <div className="bg-ny-blue p-6 text-center relative">
-          <Gift className="w-12 h-12 text-ny-gold mx-auto mb-2" />
-          <h2 className="text-2xl font-bold text-white">ลงทะเบียนชิงโชคปีใหม่</h2>
-          <p className="text-blue-200 text-sm">New Year Party 2026</p>
-        </div>
-        <div className="p-8">
-          {myRegistration ? (
-            <div className="text-center space-y-6">
-               {myRegistration.hasWon ? (
-                   <div className="animate-pulse space-y-4 py-8">
-                       <Trophy className="w-24 h-24 text-ny-gold mx-auto drop-shadow-md" />
-                       <h3 className="text-3xl font-bold text-ny-blue">ยินดีด้วย!!!</h3>
-                       <p className="text-xl text-slate-700">คุณได้รับรางวัลแล้ว</p>
-                       <div className="bg-yellow-100 text-yellow-800 px-4 py-2 rounded-lg inline-block border border-yellow-300">คุณ {myRegistration.name}</div>
-                       <p className="text-sm text-gray-500 mt-4">กรุณาติดต่อรับรางวัลที่หน้าเวที</p>
-                   </div>
-               ) : (
-                   <div className="space-y-4">
-                       <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto"><Sparkles className="text-ny-blue w-10 h-10" /></div>
-                       <h3 className="text-xl font-semibold text-ny-blue">ลงทะเบียนสำเร็จ!</h3>
-                       <div className="bg-slate-100 p-4 rounded-lg text-left">
-                           <p className="text-xs text-gray-500 mb-1">ชื่อที่ลงทะเบียน</p>
-                           <p className="font-medium text-lg">{myRegistration.name}</p>
-                           <div className="h-px bg-gray-200 my-2"></div>
-                           <p className="text-xs text-gray-500 mb-1">เบอร์โทรศัพท์</p>
-                           <p className="font-medium text-lg font-mono">{myRegistration.phone}</p>
-                       </div>
-                       <p className="text-sm text-gray-500">กรุณารอที่หน้านี้... ระบบจะแจ้งเตือนเมื่อคุณถูกรางวัล</p>
-                   </div>
-               )}
-            </div>
-          ) : (
-            <form onSubmit={handleRegister} className="space-y-4">
-              {error && <div className="bg-red-100 text-red-700 p-3 rounded-lg text-sm flex items-center gap-2 border border-red-200"><span>⚠️</span> {error}</div>}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล (หรือชื่อเล่น)</label>
-                <div className="relative">
-                    <UserPlus className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
-                    <input type="text" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ny-gold focus:border-transparent outline-none transition" placeholder="เช่น สมชาย ใจดี" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} disabled={loading} />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">เบอร์โทรศัพท์ (ใช้เป็น ID)</label>
-                <div className="relative">
-                    <Smartphone className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
-                    <input type="tel" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ny-gold focus:border-transparent outline-none transition" placeholder="08xxxxxxxx" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value.replace(/\D/g,'')})} maxLength={10} disabled={loading} />
-                </div>
-                <p className="text-xs text-gray-400 mt-1">* เบอร์โทรศัพท์ใช้เพื่อยืนยันตัวตนเท่านั้น</p>
-              </div>
-              <button type="submit" disabled={loading} className="w-full bg-ny-blue hover:bg-blue-900 text-white font-bold py-3 rounded-lg shadow-lg transform active:scale-95 transition-all flex items-center justify-center gap-2">
-                {loading ? 'กำลังบันทึก...' : 'ลงทะเบียนร่วมสนุก'} 
-                {!loading && <PartyPopper size={18} />}
-              </button>
-            </form>
-          )}
-        </div>
-        <div className="bg-gray-50 p-4 flex justify-between items-center text-xs text-gray-400 border-t border-gray-100">
-           <span>New Year Lucky Draw NSRU System © 2026</span>
-           <button onClick={handleGoToProjector} className="text-gray-400 hover:text-gray-700"><Settings size={18} /></button>
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-[#050d1a] via-ny-blue to-[#061224] text-white font-sans relative overflow-x-hidden">
+      {/* Decorative Background Glows */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 -right-24 w-80 h-80 bg-red-600/10 rounded-full blur-3xl" />
       </div>
+
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-lg border-b border-yellow-500/20">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-300 via-ny-gold to-amber-600 flex items-center justify-center text-slate-950 shadow-lg">
+              <Dices size={22} />
+            </div>
+            <div>
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                Lucky Slot Machine
+              </h1>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span>ระบบสุ่มเลขรางวัล NSRU</span>
+                <span>•</span>
+                {isOnlineSynced ? (
+                  <span className="inline-flex items-center gap-1 text-emerald-400">
+                    <Wifi size={11} /> ซิงค์ออนไลน์
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-slate-400">
+                    <WifiOff size={11} /> บันทึกในเครื่อง
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Page Tabs */}
+          <nav className="flex items-center gap-2 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+            <button
+              type="button"
+              onClick={() => navigateTo('slot')}
+              className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                activePage === 'slot'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Dices size={16} />
+              <span>สุ่มรางวัล Slot</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('winners')}
+              className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                activePage === 'winners'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Trophy size={16} />
+              <span>เช็คเลขที่ถูกรางวัล</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                  activePage === 'winners'
+                    ? 'bg-slate-950/20 text-slate-950'
+                    : 'bg-ny-gold/20 text-ny-gold'
+                }`}
+              >
+                {winners.length}
+              </span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="relative z-10 pt-6 sm:pt-8">
+        {activePage === 'slot' ? (
+          <SlotMachineView
+            config={config}
+            winners={winners}
+            onSaveConfig={handleSaveConfig}
+            onAddWinner={handleAddWinner}
+            onResetWinners={handleResetWinners}
+            onGoToWinners={() => navigateTo('winners')}
+          />
+        ) : (
+          <CheckWinnersView
+            config={config}
+            winners={winners}
+            onRestoreNumber={handleRestoreNumber}
+            onResetWinners={handleResetWinners}
+            onGoToSlot={() => navigateTo('slot')}
+          />
+        )}
+      </main>
     </div>
   );
 }
