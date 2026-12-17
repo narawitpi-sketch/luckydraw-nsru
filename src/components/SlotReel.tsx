@@ -26,6 +26,7 @@ export function SlotReel({
   const controls = useAnimation();
   const prevDigitRef = useRef<string>(targetDigit);
   const [lockedSpinId, setLockedSpinId] = useState<number>(0);
+  const [blurredSpinId, setBlurredSpinId] = useState<number>(0);
   const [activeStrip, setActiveStrip] = useState<string[]>([targetDigit]);
   const lastHandledSpinRef = useRef<number>(0);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
@@ -48,7 +49,7 @@ export function SlotReel({
     }
   }, [targetDigit, spinId, isSpinning, controls]);
 
-  const duration = useMemo(() => 1.5 + reelIndex * 0.7, [reelIndex]);
+  const duration = useMemo(() => 1.4 + reelIndex * 1.0, [reelIndex]);
 
   useEffect(() => {
     if (spinId === 0 || spinId === lastHandledSpinRef.current) return;
@@ -56,30 +57,51 @@ export function SlotReel({
 
     let cancelled = false;
     let innerRafId = 0;
+    let unblurTimerId = 0;
 
     const startDigit = prevDigitRef.current;
-    const loops = 2 + reelIndex;
-    const newStrip: string[] = [startDigit];
-
     const startNum = DIGITS.indexOf(startDigit);
-    let cursor = startNum >= 0 ? startNum : 0;
+    const safeStartNum = startNum >= 0 ? startNum : 0;
 
-    const totalSteps = loops * 10 + ((reelIndex * 3) % 7) + 4;
-    for (let i = 0; i < totalSteps; i++) {
-      cursor = (cursor + 1) % 10;
-      newStrip.push(DIGITS[cursor]);
+    const targetNum = DIGITS.indexOf(targetDigit);
+    const isBlankTarget = targetDigit === ' ' || targetNum < 0;
+    const effectiveTargetNum = isBlankTarget ? 0 : targetNum;
+
+    // Strictly sequential +1 mod 10 steps so digits never skip or jump
+    const loops = 3 + reelIndex * 2;
+    const delta = (effectiveTargetNum - safeStartNum + 10) % 10;
+    const totalSteps = loops * 10 + delta;
+
+    const newStrip: string[] = [startDigit];
+    for (let i = 1; i <= totalSteps; i++) {
+      newStrip.push(DIGITS[(safeStartNum + i) % 10]);
     }
 
-    const targetIndex = newStrip.length;
-    newStrip.push(targetDigit);
-    newStrip.push(DIGITS[(DIGITS.indexOf(targetDigit) + 1) % 10]);
+    if (isBlankTarget) {
+      newStrip.push(' ');
+    }
+
+    const targetIndex = newStrip.length - 1;
+    // Trailing peek cell in sequential order
+    const nextDigit = isBlankTarget
+      ? '0'
+      : DIGITS[(effectiveTargetNum + 1) % 10];
+    newStrip.push(nextDigit);
 
     const targetY = -(targetIndex * CELL_HEIGHT);
+    const unblurDelayMs = Math.max(250, (duration - 0.55) * 1000);
 
     const outerRafId = requestAnimationFrame(() => {
       if (cancelled) return;
       setActiveStrip(newStrip);
+      setBlurredSpinId(spinId);
       controls.set({ y: 0 });
+
+      unblurTimerId = window.setTimeout(() => {
+        if (!cancelled) {
+          setBlurredSpinId(0);
+        }
+      }, unblurDelayMs);
 
       innerRafId = requestAnimationFrame(() => {
         if (cancelled) return;
@@ -88,12 +110,13 @@ export function SlotReel({
             y: targetY,
             transition: {
               duration,
-              ease: [0.1, 0.88, 0.22, 1],
+              ease: [0.12, 0.85, 0.25, 1],
             },
           })
           .then(() => {
             if (cancelled) return;
             prevDigitRef.current = targetDigit;
+            setBlurredSpinId(0);
             setLockedSpinId(spinId);
             playReelStop(reelIndex, soundEnabledRef.current);
             onReelLockedRef.current(reelIndex, spinId);
@@ -105,11 +128,14 @@ export function SlotReel({
       cancelled = true;
       cancelAnimationFrame(outerRafId);
       cancelAnimationFrame(innerRafId);
+      window.clearTimeout(unblurTimerId);
     };
   }, [spinId, targetDigit, reelIndex, duration, controls]);
 
   const displayedStrip = spinId === 0 ? [targetDigit] : activeStrip;
   const showLockedGlow = spinId > 0 && lockedSpinId === spinId;
+  const showMotionBlur =
+    isSpinning && spinId > 0 && blurredSpinId === spinId && !showLockedGlow;
 
   return (
     <div
@@ -131,7 +157,9 @@ export function SlotReel({
 
       <motion.div
         animate={controls}
-        className="w-full flex flex-col items-center will-change-transform"
+        className={`w-full flex flex-col items-center will-change-transform transition-[filter,opacity] duration-150 ${
+          showMotionBlur ? 'blur-[4px] opacity-85' : 'blur-0 opacity-100'
+        }`}
       >
         {displayedStrip.map((digit, idx) => (
           <div

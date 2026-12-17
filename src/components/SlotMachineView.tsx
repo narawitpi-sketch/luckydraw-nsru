@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Confetti from 'react-confetti';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   Trophy,
@@ -48,12 +48,7 @@ export function SlotMachineView({
   const [leverPulled, setLeverPulled] = useState<boolean>(false);
   const [spinId, setSpinId] = useState<number>(0);
   const [targetNumber, setTargetNumber] = useState<number>(config.startNumber);
-  const [confirmedWinner, setConfirmedWinner] = useState<{
-    number: number;
-    formatted: string;
-    prize?: string;
-    round: number;
-  } | null>(null);
+  const [hasConfirmedWin, setHasConfirmedWin] = useState<boolean>(false);
   const [showConfetti, setShowConfetti] = useState<boolean>(false);
   const [windowSize, setWindowSize] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 1200,
@@ -96,14 +91,14 @@ export function SlotMachineView({
 
   const displayDigits = useMemo(() => {
     const numToDisplay =
-      spinId === 0 && !isSpinning && confirmedWinner === null
+      spinId === 0 && !isSpinning && !hasConfirmedWin
         ? config.startNumber
         : targetNumber;
     return splitDigits(numToDisplay, config.digitCount, config.padDigits);
   }, [
     spinId,
     isSpinning,
-    confirmedWinner,
+    hasConfirmedWin,
     config.startNumber,
     config.digitCount,
     config.padDigits,
@@ -167,7 +162,7 @@ export function SlotMachineView({
     };
 
     setShowConfetti(false);
-    setConfirmedWinner(null);
+    setHasConfirmedWin(false);
     setIsSpinning(true);
     setTargetNumber(chosen);
     setSpinId(nextSpinId);
@@ -214,32 +209,15 @@ export function SlotMachineView({
         stopTickLoop();
         setIsSpinning(false);
         setShowConfetti(true);
+        setHasConfirmedWin(true);
         playWinFanfare(soundEnabled);
-
-        const formatted = formatSlotNumber(
-          pending.number,
-          config.digitCount,
-          config.padDigits
-        );
-        setConfirmedWinner({
-          number: pending.number,
-          formatted,
-          prize: pending.prize,
-          round: pending.round,
-        });
 
         onAddWinner(pending.number, pending.prize).catch((err) => {
           console.error('Failed to record winner:', err);
         });
       }
     },
-    [
-      config.digitCount,
-      config.padDigits,
-      onAddWinner,
-      soundEnabled,
-      stopTickLoop,
-    ]
+    [config.digitCount, onAddWinner, soundEnabled, stopTickLoop]
   );
 
   const recentWinners = useMemo(() => winners.slice(0, 8), [winners]);
@@ -378,7 +356,7 @@ export function SlotMachineView({
                       ? i % 2 === 0
                         ? 'bg-yellow-300 shadow-[0_0_12px_#fde047] animate-ping'
                         : 'bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse'
-                      : confirmedWinner
+                      : hasConfirmedWin
                       ? 'bg-yellow-200 shadow-[0_0_14px_#fef08a] animate-pulse'
                       : i % 2 === 0
                       ? 'bg-yellow-300/90 shadow-[0_0_8px_#fde047]'
@@ -416,7 +394,7 @@ export function SlotMachineView({
                       ? i % 2 === 1
                         ? 'bg-yellow-300 shadow-[0_0_12px_#fde047] animate-ping'
                         : 'bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse'
-                      : confirmedWinner
+                      : hasConfirmedWin
                       ? 'bg-yellow-200 shadow-[0_0_14px_#fef08a] animate-pulse'
                       : i % 2 === 1
                       ? 'bg-yellow-300/90 shadow-[0_0_8px_#fde047]'
@@ -499,39 +477,6 @@ export function SlotMachineView({
             </motion.div>
           </button>
         </div>
-
-        {/* Big Screen Winner Announcement */}
-        <AnimatePresence>
-          {confirmedWinner && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="mt-5 w-full max-w-3xl rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/30 to-amber-500/25 border-2 border-ny-gold px-6 py-4 shadow-[0_0_45px_rgba(255,215,0,0.3)] backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4"
-            >
-              <div className="flex items-center gap-3 text-center sm:text-left">
-                <Trophy size={34} className="text-ny-gold shrink-0 hidden sm:block" />
-                <div>
-                  <div className="text-sm sm:text-base font-bold text-ny-gold">
-                    🎉 ยินดีด้วย! หมายเลขผู้โชคดีรอบที่ #{confirmedWinner.round}
-                  </div>
-                  {confirmedWinner.prize && (
-                    <div className="mt-1 inline-flex items-center gap-1.5 bg-ny-gold text-slate-950 font-extrabold text-xs sm:text-sm px-3 py-0.5 rounded-full">
-                      <Gift size={14} /> {confirmedWinner.prize}
-                    </div>
-                  )}
-                  <div className="text-xs text-slate-300 mt-1">
-                    หมายเลขนี้ถูกตัดออกจากการสุ่มรอบถัดไปแล้ว
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-5xl sm:text-6xl font-black font-mono tracking-widest text-white bg-slate-950/80 px-6 py-2 rounded-2xl border border-yellow-400/50 shadow-inner">
-                {confirmedWinner.formatted}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </main>
 
       {/* Bottom Compact Recent Winners Ticker */}
