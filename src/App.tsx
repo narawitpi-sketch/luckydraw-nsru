@@ -378,7 +378,7 @@ export default function App() {
             <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
-                  src="/Lucky%20Slot.png"
+                  src="/Lucky%20slot%20icon.png"
                   alt="Lucky Slot NSRU"
                   className="w-11 h-11 rounded-xl bg-white p-0.5 object-contain shadow-lg shrink-0"
                 />
