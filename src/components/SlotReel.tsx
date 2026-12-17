@@ -141,10 +141,10 @@ export function SlotReel({
     <div
       className={`relative flex-1 min-w-[54px] max-w-[220px] rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-b from-slate-200 via-white to-slate-200 border-4 sm:border-[5px] transition-all duration-300 shadow-[inset_0_12px_24px_rgba(0,0,0,0.35)] ${
         showLockedGlow
-          ? 'border-ny-gold shadow-[0_0_32px_rgba(255,215,0,0.8),inset_0_10px_20px_rgba(0,0,0,0.2)]'
+          ? 'border-[#d0ad6b] shadow-[0_0_32px_rgba(208,173,107,0.85),inset_0_10px_20px_rgba(0,0,0,0.2)]'
           : isSpinning
-          ? 'border-amber-400/80'
-          : 'border-slate-600'
+          ? 'border-[#d0ad6b]/75'
+          : 'border-[#1f5733]'
       }`}
       style={{ height: CELL_HEIGHT }}
     >

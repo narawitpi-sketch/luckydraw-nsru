@@ -233,6 +233,7 @@ export function SlotMachineView({
           recycle={false}
           numberOfPieces={380}
           gravity={0.22}
+          colors={['#d0ad6b', '#ebd39f', '#144124', '#226b3c', '#ffffff']}
           style={{
             position: 'fixed',
             top: 0,
@@ -245,7 +246,7 @@ export function SlotMachineView({
 
       {/* Minimal Floating Stage Top Bar */}
       <header className="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 z-20">
-        <div className="inline-flex items-center gap-2.5 bg-slate-950/65 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
+        <div className="inline-flex items-center gap-2.5 bg-[#092011]/80 backdrop-blur-md border border-[#d0ad6b]/25 px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
           <img
             src="/Lucky%20Slot.png"
             alt="Lucky Slot NSRU"
@@ -253,20 +254,20 @@ export function SlotMachineView({
           />
           <span
             className={`inline-flex items-center gap-1 font-medium ${
-              isOnlineSynced ? 'text-emerald-400' : 'text-slate-400'
+              isOnlineSynced ? 'text-emerald-300' : 'text-slate-300'
             }`}
             title={isOnlineSynced ? 'ซิงค์ออนไลน์' : 'บันทึกในเครื่อง'}
           >
             {isOnlineSynced ? <Wifi size={14} /> : <WifiOff size={14} />}
           </span>
-          <span className="text-slate-400">ช่วงเลข:</span>
+          <span className="text-[#ebd39f]/70">ช่วงเลข:</span>
           <span className="font-mono font-bold text-white">
             {formatSlotNumber(config.startNumber, config.digitCount, config.padDigits)}{' '}
             -{' '}
             {formatSlotNumber(config.endNumber, config.digitCount, config.padDigits)}
           </span>
-          <span className="text-slate-600">|</span>
-          <span className="text-emerald-300 font-bold">
+          <span className="text-[#d0ad6b]/35">|</span>
+          <span className="text-[#ebd39f] font-bold">
             เหลือ {stats.remainingCount.toLocaleString()} /{' '}
             {stats.total.toLocaleString()}
           </span>
@@ -276,11 +277,11 @@ export function SlotMachineView({
           <button
             type="button"
             onClick={onGoToWinners}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-950/75 hover:bg-slate-900 text-ny-gold border border-yellow-500/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all shadow-lg"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#092011]/85 hover:bg-[#144124] text-[#d0ad6b] border border-[#d0ad6b]/45 backdrop-blur-md text-xs sm:text-sm font-bold transition-all shadow-lg"
           >
             <Trophy size={16} />
             <span>เช็คเลขที่ถูกรางวัล</span>
-            <span className="px-2 py-0.5 rounded-full bg-ny-gold text-slate-950 text-[11px] font-black">
+            <span className="px-2 py-0.5 rounded-full bg-[#d0ad6b] text-[#092011] text-[11px] font-black">
               {winners.length}
             </span>
           </button>
@@ -289,7 +290,7 @@ export function SlotMachineView({
             type="button"
             onClick={onGoToSettings}
             disabled={isSpinning}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-950/75 hover:bg-slate-900 text-slate-200 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold transition-all shadow-lg disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#092011]/85 hover:bg-[#144124] text-[#ebd39f] border border-[#d0ad6b]/25 backdrop-blur-md text-xs sm:text-sm font-semibold transition-all shadow-lg disabled:opacity-40"
           >
             <Settings size={16} />
             <span>ตั้งค่า</span>
@@ -298,11 +299,11 @@ export function SlotMachineView({
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
-            className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-slate-950/75 hover:bg-slate-900 text-slate-200 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold transition-all shadow-lg inline-flex items-center gap-1.5"
+            className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-[#092011]/85 hover:bg-[#144124] text-[#ebd39f] border border-[#d0ad6b]/25 backdrop-blur-md text-xs sm:text-sm font-semibold transition-all shadow-lg inline-flex items-center gap-1.5"
             title={soundEnabled ? 'ปิดเสียง' : 'เปิดเสียง'}
           >
             {soundEnabled ? (
-              <Volume2 size={16} className="text-ny-gold" />
+              <Volume2 size={16} className="text-[#d0ad6b]" />
             ) : (
               <VolumeX size={16} className="text-slate-400" />
             )}
@@ -311,7 +312,7 @@ export function SlotMachineView({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-slate-950/75 hover:bg-slate-900 text-slate-200 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold transition-all shadow-lg inline-flex items-center gap-1.5"
+            className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-[#092011]/85 hover:bg-[#144124] text-[#ebd39f] border border-[#d0ad6b]/25 backdrop-blur-md text-xs sm:text-sm font-semibold transition-all shadow-lg inline-flex items-center gap-1.5"
             title={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'แสดงเต็มจอ'}
           >
             {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -326,23 +327,23 @@ export function SlotMachineView({
       <main className="flex-1 flex flex-col items-center justify-center w-full max-w-6xl mx-auto py-4 sm:py-6">
         {/* Optional Prize Label Pill */}
         {config.prizeLabel && (
-          <div className="mb-5 sm:mb-6 inline-flex items-center gap-2.5 px-6 py-2 rounded-full bg-gradient-to-r from-amber-500/20 via-yellow-400/25 to-amber-500/20 border border-ny-gold/60 text-yellow-200 text-base sm:text-xl font-bold shadow-[0_0_25px_rgba(255,215,0,0.2)]">
-            <Gift size={22} className="text-ny-gold" />
+          <div className="mb-5 sm:mb-6 inline-flex items-center gap-2.5 px-6 py-2 rounded-full bg-gradient-to-r from-[#d0ad6b]/20 via-[#ebd39f]/25 to-[#d0ad6b]/20 border border-[#d0ad6b]/65 text-[#ebd39f] text-base sm:text-xl font-bold shadow-[0_0_25px_rgba(208,173,107,0.25)]">
+            <Gift size={22} className="text-[#d0ad6b]" />
             <span>{config.prizeLabel}</span>
           </div>
         )}
 
         <div className="relative w-full max-w-5xl lg:pr-10">
           {/* Outer Arcade Cabinet */}
-          <div className="relative rounded-[2.25rem] sm:rounded-[2.75rem] p-4 sm:p-7 lg:p-8 bg-gradient-to-b from-red-700 via-red-800 to-red-950 border-[5px] border-ny-gold shadow-[0_25px_90px_rgba(0,0,0,0.75),0_0_60px_rgba(255,215,0,0.22)]">
+          <div className="relative rounded-[2.25rem] sm:rounded-[2.75rem] p-4 sm:p-7 lg:p-8 bg-gradient-to-b from-[#1d5a33] via-[#144124] to-[#0b2615] border-[5px] border-[#d0ad6b] shadow-[0_25px_90px_rgba(0,0,0,0.75),0_0_60px_rgba(208,173,107,0.25)]">
             {/* Top Marquee Sign */}
-            <div className="relative mx-auto w-fit max-w-full -mt-10 sm:-mt-14 mb-5 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 rounded-2xl p-1 shadow-[0_8px_30px_rgba(234,179,8,0.5)]">
-              <div className="bg-slate-950 rounded-xl px-4 sm:px-8 py-2.5 flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap">
-                <span className="text-ny-gold text-base sm:text-2xl lg:text-3xl shrink-0">★</span>
-                <span className="text-base sm:text-2xl md:text-3xl lg:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-ny-gold to-amber-400">
+            <div className="relative mx-auto w-fit max-w-full -mt-10 sm:-mt-14 mb-5 bg-gradient-to-r from-[#a98545] via-[#ebd39f] to-[#a98545] rounded-2xl p-1 shadow-[0_8px_30px_rgba(208,173,107,0.45)]">
+              <div className="bg-[#092011] rounded-xl px-4 sm:px-8 py-2.5 flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap">
+                <span className="text-[#d0ad6b] text-base sm:text-2xl lg:text-3xl shrink-0">★</span>
+                <span className="text-base sm:text-2xl md:text-3xl lg:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[#f5e4bc] via-[#d0ad6b] to-[#e6c788]">
                   HAPPY NEW YEAR NSRU
                 </span>
-                <span className="text-ny-gold text-base sm:text-2xl lg:text-3xl shrink-0">★</span>
+                <span className="text-[#d0ad6b] text-base sm:text-2xl lg:text-3xl shrink-0">★</span>
               </div>
             </div>
 
@@ -354,20 +355,20 @@ export function SlotMachineView({
                   className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full transition-all ${
                     isSpinning
                       ? i % 2 === 0
-                        ? 'bg-yellow-300 shadow-[0_0_12px_#fde047] animate-ping'
-                        : 'bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse'
+                        ? 'bg-[#f5e4bc] shadow-[0_0_12px_#ebd39f] animate-ping'
+                        : 'bg-[#d0ad6b] shadow-[0_0_10px_#d0ad6b] animate-pulse'
                       : hasConfirmedWin
-                      ? 'bg-yellow-200 shadow-[0_0_14px_#fef08a] animate-pulse'
+                      ? 'bg-[#f5e4bc] shadow-[0_0_14px_#ebd39f] animate-pulse'
                       : i % 2 === 0
-                      ? 'bg-yellow-300/90 shadow-[0_0_8px_#fde047]'
-                      : 'bg-amber-600/70'
+                      ? 'bg-[#ebd39f] shadow-[0_0_8px_#d0ad6b]'
+                      : 'bg-[#9e7c3e]/80'
                   }`}
                 />
               ))}
             </div>
 
             {/* Inner Metallic Frame + Giant Reels */}
-            <div className="rounded-3xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 p-3 sm:p-6 lg:p-7 border-2 border-yellow-500/60 shadow-inner">
+            <div className="rounded-3xl bg-gradient-to-b from-[#0b2514] via-[#07190d] to-[#041008] p-3 sm:p-6 lg:p-7 border-2 border-[#d0ad6b]/65 shadow-inner">
               <div className="flex items-center justify-center gap-2.5 sm:gap-5 lg:gap-6">
                 {displayDigits.map((digit, idx) => (
                   <SlotReel
@@ -392,13 +393,13 @@ export function SlotMachineView({
                   className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full transition-all ${
                     isSpinning
                       ? i % 2 === 1
-                        ? 'bg-yellow-300 shadow-[0_0_12px_#fde047] animate-ping'
-                        : 'bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse'
+                        ? 'bg-[#f5e4bc] shadow-[0_0_12px_#ebd39f] animate-ping'
+                        : 'bg-[#d0ad6b] shadow-[0_0_10px_#d0ad6b] animate-pulse'
                       : hasConfirmedWin
-                      ? 'bg-yellow-200 shadow-[0_0_14px_#fef08a] animate-pulse'
+                      ? 'bg-[#f5e4bc] shadow-[0_0_14px_#ebd39f] animate-pulse'
                       : i % 2 === 1
-                      ? 'bg-yellow-300/90 shadow-[0_0_8px_#fde047]'
-                      : 'bg-amber-600/70'
+                      ? 'bg-[#ebd39f] shadow-[0_0_8px_#d0ad6b]'
+                      : 'bg-[#9e7c3e]/80'
                   }`}
                 />
               ))}
@@ -407,20 +408,20 @@ export function SlotMachineView({
             {/* Progress + Big Stats Strip */}
             <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-between gap-3 px-2">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
-                <span className="bg-black/40 border border-white/10 px-3.5 py-1.5 rounded-full text-slate-200">
+                <span className="bg-[#07180d]/70 border border-[#d0ad6b]/25 px-3.5 py-1.5 rounded-full text-slate-100">
                   ทั้งหมด {stats.total.toLocaleString()} เลข
                 </span>
-                <span className="bg-black/40 border border-amber-400/25 px-3.5 py-1.5 rounded-full text-amber-300">
+                <span className="bg-[#07180d]/70 border border-[#d0ad6b]/45 px-3.5 py-1.5 rounded-full text-[#ebd39f]">
                   ออกแล้ว {stats.wonInRangeCount.toLocaleString()} เลข
                 </span>
-                <span className="bg-emerald-950/60 border border-emerald-400/35 px-3.5 py-1.5 rounded-full text-emerald-300">
+                <span className="bg-[#0a2915]/85 border border-emerald-400/40 px-3.5 py-1.5 rounded-full text-emerald-300">
                   คงเหลือ {stats.remainingCount.toLocaleString()} เลข
                 </span>
               </div>
 
-              <div className="w-full sm:w-48 h-2.5 rounded-full bg-black/45 overflow-hidden border border-white/10">
+              <div className="w-full sm:w-48 h-2.5 rounded-full bg-[#07180d]/80 overflow-hidden border border-[#d0ad6b]/25">
                 <div
-                  className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-[#b58e49] to-[#ebd39f] transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -434,10 +435,10 @@ export function SlotMachineView({
                 disabled={isSpinning || stats.remainingCount === 0}
                 className={`relative w-full sm:w-auto min-w-[300px] sm:min-w-[380px] px-12 py-4 sm:py-5 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide transition-all flex items-center justify-center gap-3 ${
                   stats.remainingCount === 0
-                    ? 'bg-slate-700 text-slate-400 cursor-not-allowed border-b-4 border-slate-900'
+                    ? 'bg-[#0b2514] text-slate-400 cursor-not-allowed border-b-4 border-[#051209]'
                     : isSpinning
-                    ? 'bg-amber-600 text-amber-100 cursor-wait border-b-4 border-amber-800 scale-[0.98]'
-                    : 'bg-gradient-to-b from-yellow-300 via-ny-gold to-amber-500 text-slate-950 border-b-[6px] border-amber-800 shadow-[0_12px_35px_rgba(255,215,0,0.45)] hover:brightness-110 active:translate-y-1 active:border-b-2'
+                    ? 'bg-[#9e7c3e] text-[#f5e4bc] cursor-wait border-b-4 border-[#6c5223] scale-[0.98]'
+                    : 'bg-gradient-to-b from-[#f3dfb1] via-[#d0ad6b] to-[#b38c45] text-[#092011] border-b-[6px] border-[#755822] shadow-[0_12px_35px_rgba(208,173,107,0.42)] hover:brightness-110 active:translate-y-1 active:border-b-2'
                 }`}
               >
                 <Sparkles size={28} className={isSpinning ? 'animate-spin' : ''} />
@@ -461,8 +462,8 @@ export function SlotMachineView({
             title="คลิกเพื่อดึงคันโยกสุ่มรางวัล (หรือกด Spacebar)"
             className="hidden lg:flex flex-col items-center absolute -right-4 top-1/2 -translate-y-1/2 group disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <div className="w-8 h-20 bg-gradient-to-r from-slate-600 to-slate-800 rounded-r-xl border-2 border-slate-500 shadow-lg flex items-center justify-center">
-              <div className="w-2.5 h-12 bg-slate-950 rounded-full" />
+            <div className="w-8 h-20 bg-gradient-to-r from-[#1d5a33] to-[#0b2615] rounded-r-xl border-2 border-[#d0ad6b]/60 shadow-lg flex items-center justify-center">
+              <div className="w-2.5 h-12 bg-[#051209] rounded-full" />
             </div>
             <motion.div
               animate={{
@@ -472,8 +473,8 @@ export function SlotMachineView({
               transition={{ type: 'spring', stiffness: 300, damping: 18 }}
               className="origin-bottom flex flex-col items-center -mt-12"
             >
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-400 via-red-600 to-red-800 border-2 border-yellow-300 shadow-[0_4px_18px_rgba(239,68,68,0.7)] group-hover:scale-110 transition-transform" />
-              <div className="w-3.5 h-32 bg-gradient-to-r from-slate-300 via-white to-slate-400 rounded-b-full shadow" />
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#f5e4bc] via-[#d0ad6b] to-[#8f6c2e] border-2 border-[#f5e4bc] shadow-[0_4px_18px_rgba(208,173,107,0.75)] group-hover:scale-110 transition-transform" />
+              <div className="w-3.5 h-32 bg-gradient-to-r from-[#cbd5e1] via-white to-[#94a3b8] rounded-b-full shadow" />
             </motion.div>
           </button>
         </div>
@@ -481,23 +482,23 @@ export function SlotMachineView({
 
       {/* Bottom Compact Recent Winners Ticker */}
       <footer className="w-full max-w-7xl mx-auto z-20">
-        <div className="rounded-2xl bg-slate-950/70 border border-white/10 backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[#092011]/80 border border-[#d0ad6b]/25 backdrop-blur-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#ebd39f]/75 uppercase tracking-wider">
               ออกรางวัลล่าสุด:
             </span>
             {recentWinners.length === 0 ? (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-400">
                 ยังไม่มีเลขที่ออกรางวัล (กดปุ่มหรือ Spacebar เพื่อหมุน)
               </span>
             ) : (
               recentWinners.map((w) => (
                 <span
                   key={w.id}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-yellow-500/30 text-xs"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#144124]/70 border border-[#d0ad6b]/35 text-xs"
                 >
-                  <span className="text-slate-400">#{w.round}</span>
-                  <span className="font-mono font-black text-ny-gold text-sm">
+                  <span className="text-[#ebd39f]/70">#{w.round}</span>
+                  <span className="font-mono font-black text-[#d0ad6b] text-sm">
                     {w.formattedNumber}
                   </span>
                 </span>
@@ -508,7 +509,7 @@ export function SlotMachineView({
           <button
             type="button"
             onClick={onGoToWinners}
-            className="text-xs font-bold text-ny-gold hover:underline shrink-0"
+            className="text-xs font-bold text-[#d0ad6b] hover:underline shrink-0"
           >
             ดูทั้งหมด ({winners.length}) →
           </button>

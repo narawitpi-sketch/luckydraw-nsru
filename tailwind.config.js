@@ -10,8 +10,15 @@ export default {
         sans: ['Google Sans', 'sans-serif'],
       },
       colors: {
-        'ny-blue': '#0A192F',
-        'ny-gold': '#FFD700',
+        'ny-blue': '#144124',
+        'ny-gold': '#d0ad6b',
+        'theme-green': '#144124',
+        'theme-green-dark': '#0b2715',
+        'theme-green-deep': '#07180d',
+        'theme-green-light': '#1d5b33',
+        'theme-gold': '#d0ad6b',
+        'theme-gold-light': '#ebd39f',
+        'theme-gold-dark': '#9e7c3e',
       }
     },
   },

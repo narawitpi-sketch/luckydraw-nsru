@@ -353,11 +353,11 @@ export default function App() {
   }, [user]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#050d1a] via-ny-blue to-[#061224] text-white font-sans relative overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-[#07180d] via-[#144124] to-[#081c0f] text-white font-sans relative overflow-x-hidden">
       {/* Decorative Background Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/4 w-[28rem] h-[28rem] bg-yellow-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-[26rem] h-[26rem] bg-red-600/10 rounded-full blur-3xl" />
+        <div className="absolute -top-32 left-1/4 w-[28rem] h-[28rem] bg-[#d0ad6b]/15 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-[26rem] h-[26rem] bg-[#1e6036]/25 rounded-full blur-3xl" />
       </div>
 
       {activePage === 'slot' ? (
@@ -374,7 +374,7 @@ export default function App() {
       ) : (
         <>
           {/* Header for Winners & Settings Views */}
-          <header className="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-lg border-b border-yellow-500/20">
+          <header className="sticky top-0 z-40 bg-[#092011]/90 backdrop-blur-lg border-b border-[#d0ad6b]/30">
             <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
@@ -386,15 +386,15 @@ export default function App() {
                   <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
                     Lucky Slot Machine
                   </h1>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#ebd39f]/70">
                     <span>ระบบสุ่มเลขรางวัล NSRU</span>
                     <span>•</span>
                     {isOnlineSynced ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-400">
+                      <span className="inline-flex items-center gap-1 text-emerald-300">
                         <Wifi size={11} /> ซิงค์ออนไลน์
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-slate-300">
                         <WifiOff size={11} /> บันทึกในเครื่อง
                       </span>
                     )}
@@ -402,11 +402,11 @@ export default function App() {
                 </div>
               </div>
 
-              <nav className="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+              <nav className="flex flex-wrap items-center gap-1.5 bg-[#0e301a] p-1 rounded-2xl border border-[#d0ad6b]/25">
                 <button
                   type="button"
                   onClick={() => navigateTo('slot')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#ebd39f]/85 hover:text-white hover:bg-[#144124] transition-all"
                 >
                   <Dices size={16} />
                   <span>หน้าจอสล็อต (Full)</span>
@@ -416,8 +416,8 @@ export default function App() {
                   onClick={() => navigateTo('winners')}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                     activePage === 'winners'
-                      ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      ? 'bg-gradient-to-r from-[#ebd39f] to-[#d0ad6b] text-[#0b2615] shadow-md'
+                      : 'text-[#ebd39f]/85 hover:text-white hover:bg-[#144124]'
                   }`}
                 >
                   <Trophy size={16} />
@@ -425,8 +425,8 @@ export default function App() {
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                       activePage === 'winners'
-                        ? 'bg-slate-950/20 text-slate-950'
-                        : 'bg-ny-gold/20 text-ny-gold'
+                        ? 'bg-[#0b2615]/20 text-[#0b2615]'
+                        : 'bg-[#d0ad6b]/20 text-[#d0ad6b]'
                     }`}
                   >
                     {winners.length}
@@ -437,8 +437,8 @@ export default function App() {
                   onClick={() => navigateTo('settings')}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                     activePage === 'settings'
-                      ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      ? 'bg-gradient-to-r from-[#ebd39f] to-[#d0ad6b] text-[#0b2615] shadow-md'
+                      : 'text-[#ebd39f]/85 hover:text-white hover:bg-[#144124]'
                   }`}
                 >
                   <Settings size={16} />

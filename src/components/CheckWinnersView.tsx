@@ -175,16 +175,16 @@ export function CheckWinnersView({
   return (
     <div className="w-full max-w-5xl mx-auto px-4 pb-14 space-y-6">
       {/* Top Quick Checker Card */}
-      <div className="rounded-3xl bg-slate-900/85 border border-yellow-500/30 p-5 sm:p-7 shadow-2xl backdrop-blur-md">
+      <div className="rounded-3xl bg-[#0a2313]/90 border border-[#d0ad6b]/35 p-5 sm:p-7 shadow-2xl backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
-              <Trophy className="text-ny-gold" size={26} />
+              <Trophy className="text-[#d0ad6b]" size={26} />
               <span>เช็คเลขที่ถูกรางวัล</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-[#ebd39f]/70 mt-1">
               กรอกหมายเลขของคุณเพื่อตรวจสอบสถานะรางวัลได้ทันที (ช่วงเลขปัจจุบัน:{' '}
-              <span className="font-mono font-bold text-slate-200">
+              <span className="font-mono font-bold text-white">
                 {formatSlotNumber(
                   config.startNumber,
                   config.digitCount,
@@ -203,7 +203,7 @@ export function CheckWinnersView({
           <button
             type="button"
             onClick={onGoToSlot}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#144124] hover:bg-[#1d5b33] text-[#ebd39f] border border-[#d0ad6b]/30 text-xs font-semibold transition-colors"
           >
             <ArrowLeft size={15} /> กลับหน้าสล็อตสุ่มรางวัล
           </button>
@@ -213,7 +213,7 @@ export function CheckWinnersView({
         <div className="relative max-w-xl">
           <Search
             size={22}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-ny-gold"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#d0ad6b]"
           />
           <input
             type="text"
@@ -221,13 +221,13 @@ export function CheckWinnersView({
             value={checkInput}
             onChange={(e) => setCheckInput(e.target.value.replace(/\D/g, ''))}
             placeholder="พิมพ์หมายเลขที่ต้องการตรวจ เช่น 042 หรือ 42"
-            className="w-full pl-12 pr-24 py-4 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-ny-gold focus:outline-none text-white text-xl sm:text-2xl font-mono font-bold tracking-wider placeholder:text-slate-600 placeholder:text-base placeholder:font-sans placeholder:font-normal placeholder:tracking-normal transition-colors"
+            className="w-full pl-12 pr-24 py-4 rounded-2xl bg-[#07180d] border-2 border-[#1d5b33] focus:border-[#d0ad6b] focus:outline-none text-white text-xl sm:text-2xl font-mono font-bold tracking-wider placeholder:text-slate-500 placeholder:text-base placeholder:font-sans placeholder:font-normal placeholder:tracking-normal transition-colors"
           />
           {checkInput && (
             <button
               type="button"
               onClick={() => setCheckInput('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium"
+              className="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-[#144124] hover:bg-[#1d5b33] text-[#ebd39f] text-xs font-medium"
             >
               ล้าง
             </button>
@@ -238,39 +238,39 @@ export function CheckWinnersView({
         {checkResult && (
           <div className="mt-5">
             {checkResult.status === 'won' && (
-              <div className="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-yellow-500/15 to-emerald-500/20 border-2 border-emerald-400/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-2xl bg-gradient-to-r from-[#144124]/90 via-[#d0ad6b]/20 to-[#144124]/90 border-2 border-[#d0ad6b] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3.5">
                   <CheckCircle2
                     size={34}
-                    className="text-emerald-400 shrink-0 mt-0.5"
+                    className="text-emerald-300 shrink-0 mt-0.5"
                   />
                   <div>
-                    <div className="text-lg sm:text-xl font-black text-emerald-300">
+                    <div className="text-lg sm:text-xl font-black text-[#ebd39f]">
                       ยินดีด้วย! หมายเลข {checkResult.winner.formattedNumber}{' '}
                       ถูกรางวัลแล้ว!
                     </div>
                     <div className="text-sm text-slate-200 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span>ออกในรอบที่ #{checkResult.winner.round}</span>
                       {checkResult.winner.prize && (
-                        <span className="inline-flex items-center gap-1 bg-ny-gold text-slate-950 font-bold text-xs px-2.5 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 bg-[#d0ad6b] text-[#092011] font-bold text-xs px-2.5 py-0.5 rounded-full">
                           <Gift size={12} /> {checkResult.winner.prize}
                         </span>
                       )}
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-300">
                         เวลา: {formatThaiDateTime(checkResult.winner.drawnAt)}
                       </span>
                     </div>
                   </div>
                 </div>
-                <div className="text-3xl sm:text-4xl font-black font-mono text-ny-gold bg-slate-950/70 px-5 py-2 rounded-xl border border-yellow-500/40 text-center">
+                <div className="text-3xl sm:text-4xl font-black font-mono text-[#d0ad6b] bg-[#07180d]/85 px-5 py-2 rounded-xl border border-[#d0ad6b]/45 text-center">
                   {checkResult.winner.formattedNumber}
                 </div>
               </div>
             )}
 
             {checkResult.status === 'remaining' && (
-              <div className="rounded-2xl bg-slate-800/70 border border-slate-600 p-4 flex items-center gap-3">
-                <Clock size={26} className="text-sky-400 shrink-0" />
+              <div className="rounded-2xl bg-[#0e301a]/80 border border-[#1d5b33] p-4 flex items-center gap-3">
+                <Clock size={26} className="text-[#ebd39f] shrink-0" />
                 <div>
                   <div className="font-bold text-white text-base">
                     หมายเลข {checkResult.formatted} ยังไม่ออกรางวัล
@@ -283,13 +283,13 @@ export function CheckWinnersView({
             )}
 
             {checkResult.status === 'out-of-range' && (
-              <div className="rounded-2xl bg-amber-950/50 border border-amber-500/40 p-4 flex items-center gap-3">
-                <AlertTriangle size={26} className="text-amber-400 shrink-0" />
+              <div className="rounded-2xl bg-amber-950/50 border border-[#d0ad6b]/45 p-4 flex items-center gap-3">
+                <AlertTriangle size={26} className="text-[#d0ad6b] shrink-0" />
                 <div>
-                  <div className="font-bold text-amber-200 text-base">
+                  <div className="font-bold text-[#ebd39f] text-base">
                     หมายเลข {checkResult.formatted} ไม่อยู่ในช่วงตัวเลขปัจจุบัน
                   </div>
-                  <div className="text-xs sm:text-sm text-amber-300/80">
+                  <div className="text-xs sm:text-sm text-[#ebd39f]/80">
                     ช่วงเลขที่เปิดสุ่มคือ{' '}
                     {formatSlotNumber(
                       config.startNumber,
@@ -311,21 +311,21 @@ export function CheckWinnersView({
 
         {/* Summary Pills */}
         <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
-          <div className="rounded-xl bg-slate-950/70 border border-slate-800 py-2.5 px-3">
-            <div className="text-[11px] text-slate-400">เลขทั้งหมดในช่วง</div>
+          <div className="rounded-xl bg-[#07180d]/85 border border-[#1d5b33]/60 py-2.5 px-3">
+            <div className="text-[11px] text-slate-300">เลขทั้งหมดในช่วง</div>
             <div className="text-lg font-extrabold text-white">
               {stats.total.toLocaleString()}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/70 border border-yellow-500/25 py-2.5 px-3">
-            <div className="text-[11px] text-amber-300/80">ถูกรางวัลแล้ว</div>
-            <div className="text-lg font-extrabold text-ny-gold">
+          <div className="rounded-xl bg-[#07180d]/85 border border-[#d0ad6b]/35 py-2.5 px-3">
+            <div className="text-[11px] text-[#ebd39f]/85">ถูกรางวัลแล้ว</div>
+            <div className="text-lg font-extrabold text-[#d0ad6b]">
               {winners.length.toLocaleString()}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/70 border border-emerald-500/25 py-2.5 px-3">
-            <div className="text-[11px] text-emerald-300/80">คงเหลือรอสุ่ม</div>
-            <div className="text-lg font-extrabold text-emerald-400">
+          <div className="rounded-xl bg-[#07180d]/85 border border-emerald-500/30 py-2.5 px-3">
+            <div className="text-[11px] text-emerald-300/85">คงเหลือรอสุ่ม</div>
+            <div className="text-lg font-extrabold text-emerald-300">
               {stats.remainingCount.toLocaleString()}
             </div>
           </div>
@@ -333,11 +333,11 @@ export function CheckWinnersView({
       </div>
 
       {/* Winning Numbers Directory */}
-      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 shadow-xl backdrop-blur-md">
+      <div className="rounded-3xl bg-[#0a2313]/90 border border-[#1d5b33]/70 p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
             <span>รายการเลขที่ถูกรางวัลทั้งหมด</span>
-            <span className="text-xs bg-ny-gold/20 text-ny-gold border border-ny-gold/30 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs bg-[#d0ad6b]/20 text-[#d0ad6b] border border-[#d0ad6b]/35 px-2.5 py-0.5 rounded-full">
               {winners.length} เลข
             </span>
           </h3>
@@ -348,11 +348,11 @@ export function CheckWinnersView({
                 <button
                   type="button"
                   onClick={handleCopyList}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#144124] hover:bg-[#1d5b33] text-[#ebd39f] border border-[#d0ad6b]/30 text-xs font-medium transition-colors"
                 >
                   {copied ? (
                     <>
-                      <Check size={14} className="text-emerald-400" /> คัดลอกแล้ว
+                      <Check size={14} className="text-emerald-300" /> คัดลอกแล้ว
                     </>
                   ) : (
                     <>
@@ -378,22 +378,22 @@ export function CheckWinnersView({
             <div className="relative flex-1">
               <Search
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#d0ad6b]/70"
               />
               <input
                 type="text"
                 value={listFilter}
                 onChange={(e) => setListFilter(e.target.value)}
                 placeholder="กรองตามเลข, รอบ หรือชื่อรางวัล..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-ny-gold"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#07180d]/90 border border-[#1d5b33] text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#d0ad6b]"
               />
             </div>
             <div className="flex items-center gap-2">
-              <ArrowUpDown size={15} className="text-slate-400 shrink-0" />
+              <ArrowUpDown size={15} className="text-[#d0ad6b]/70 shrink-0" />
               <select
                 value={sortMode}
                 onChange={(e) => setSortMode(e.target.value as SortMode)}
-                className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-ny-gold"
+                className="px-3 py-2 rounded-xl bg-[#07180d]/90 border border-[#1d5b33] text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#d0ad6b]"
               >
                 <option value="latest">ล่าสุดก่อน</option>
                 <option value="round-asc">รอบที่ 1 → ล่าสุด</option>
@@ -404,15 +404,15 @@ export function CheckWinnersView({
         )}
 
         {winners.length === 0 ? (
-          <div className="text-center py-12 text-slate-400 border border-dashed border-slate-700 rounded-2xl">
-            <Trophy size={40} className="mx-auto mb-3 text-slate-600" />
-            <p className="font-medium text-slate-300">ยังไม่มีเลขที่ถูกรางวัล</p>
-            <p className="text-xs mt-1">
+          <div className="text-center py-12 text-slate-300 border border-dashed border-[#1d5b33] rounded-2xl">
+            <Trophy size={40} className="mx-auto mb-3 text-[#d0ad6b]/50" />
+            <p className="font-medium text-white">ยังไม่มีเลขที่ถูกรางวัล</p>
+            <p className="text-xs mt-1 text-slate-300/80">
               กลับไปที่หน้า Slot Machine เพื่อเริ่มหมุนสุ่มรางวัลได้เลย
             </p>
           </div>
         ) : sortedAndFilteredWinners.length === 0 ? (
-          <div className="text-center py-8 text-slate-400 text-sm">
+          <div className="text-center py-8 text-slate-300 text-sm">
             ไม่พบรายการที่ตรงกับคำค้นหา &ldquo;{listFilter}&rdquo;
           </div>
         ) : (
@@ -420,23 +420,23 @@ export function CheckWinnersView({
             {sortedAndFilteredWinners.map((w) => (
               <div
                 key={w.id}
-                className="group rounded-2xl bg-slate-950/85 border border-slate-800 hover:border-yellow-500/40 p-4 flex items-center justify-between gap-3 transition-colors"
+                className="group rounded-2xl bg-[#07180d]/90 border border-[#1d5b33]/70 hover:border-[#d0ad6b]/55 p-4 flex items-center justify-between gap-3 transition-colors"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="px-3.5 py-2 rounded-xl bg-gradient-to-br from-amber-400/20 to-yellow-500/10 border border-yellow-500/40 text-ny-gold font-mono font-black text-2xl tracking-wider shrink-0">
+                  <div className="px-3.5 py-2 rounded-xl bg-gradient-to-br from-[#d0ad6b]/20 to-[#d0ad6b]/5 border border-[#d0ad6b]/45 text-[#d0ad6b] font-mono font-black text-2xl tracking-wider shrink-0">
                     {w.formattedNumber}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-300">
+                    <div className="text-xs font-bold text-slate-200">
                       รอบที่ #{w.round}
                     </div>
                     {w.prize && (
-                      <div className="text-xs text-amber-300 font-medium truncate mt-0.5 flex items-center gap-1">
+                      <div className="text-xs text-[#ebd39f] font-medium truncate mt-0.5 flex items-center gap-1">
                         <Gift size={12} className="shrink-0" />
                         <span className="truncate">{w.prize}</span>
                       </div>
                     )}
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-[11px] text-slate-400 mt-0.5">
                       {formatThaiDateTime(w.drawnAt)}
                     </div>
                   </div>
@@ -446,7 +446,7 @@ export function CheckWinnersView({
                   type="button"
                   onClick={() => handleRestore(w)}
                   title="คืนหมายเลขนี้กลับเข้าระบบ"
-                  className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-950/40 transition-colors shrink-0"
+                  className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-950/40 transition-colors shrink-0"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -458,15 +458,15 @@ export function CheckWinnersView({
 
       {/* Visual Number Board (for ranges up to 1,000 numbers) */}
       {stats.total > 0 && stats.total <= 1000 && (
-        <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 shadow-xl backdrop-blur-md">
+        <div className="rounded-3xl bg-[#0a2313]/90 border border-[#1d5b33]/70 p-5 sm:p-6 shadow-xl backdrop-blur-md">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <LayoutGrid size={20} className="text-ny-gold" />
+              <LayoutGrid size={20} className="text-[#d0ad6b]" />
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white">
                   กระดานสถานะตัวเลขทั้งหมด ({stats.total.toLocaleString()} เลข)
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-300/80">
                   เลขที่ขีดฆ่าสีทองคือเลขที่ถูกรางวัลและถูกตัดออกไปแล้ว (คลิกที่เลขเพื่อตรวจรายละเอียด)
                 </p>
               </div>
@@ -474,7 +474,7 @@ export function CheckWinnersView({
             <button
               type="button"
               onClick={() => setShowBoard((prev) => !prev)}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors"
+              className="px-3.5 py-1.5 rounded-xl bg-[#144124] hover:bg-[#1d5b33] text-[#ebd39f] border border-[#d0ad6b]/30 text-xs font-semibold transition-colors"
             >
               {showBoard ? 'ซ่อนกระดานตัวเลข' : 'แสดงกระดานตัวเลข'}
             </button>
@@ -499,8 +499,8 @@ export function CheckWinnersView({
                     }}
                     className={`py-2 px-1 rounded-lg font-mono text-xs sm:text-sm font-bold transition-all ${
                       isWon
-                        ? 'bg-amber-500/20 border border-ny-gold/60 text-ny-gold line-through decoration-2 decoration-red-400'
-                        : 'bg-slate-950/75 border border-slate-800 text-slate-300 hover:border-slate-500 hover:text-white'
+                        ? 'bg-[#d0ad6b]/20 border border-[#d0ad6b]/65 text-[#d0ad6b] line-through decoration-2 decoration-red-400'
+                        : 'bg-[#07180d]/85 border border-[#1d5b33]/70 text-slate-200 hover:border-[#d0ad6b]/50 hover:text-white'
                     }`}
                     title={
                       isWon

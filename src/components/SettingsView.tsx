@@ -139,17 +139,17 @@ export function SettingsView({
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 pb-14 space-y-6">
-      <div className="rounded-3xl bg-slate-900/85 border border-yellow-500/30 p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+      <div className="rounded-3xl bg-[#0a2313]/90 border border-[#d0ad6b]/35 p-6 sm:p-8 shadow-2xl backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-yellow-500/15 border border-yellow-400/30 flex items-center justify-center text-ny-gold">
+            <div className="w-11 h-11 rounded-2xl bg-[#d0ad6b]/15 border border-[#d0ad6b]/35 flex items-center justify-center text-[#d0ad6b]">
               <SlidersHorizontal size={22} />
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-white">
                 ตั้งค่า Lucky Slot Machine
               </h2>
-              <p className="text-xs sm:text-sm text-slate-400">
+              <p className="text-xs sm:text-sm text-[#ebd39f]/70">
                 กำหนดช่วงหมายเลขและชื่อรางวัล หน้าจอหลักจะแสดงเฉพาะตู้สล็อตแบบเต็มจอ
               </p>
             </div>
@@ -164,14 +164,14 @@ export function SettingsView({
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Number Range */}
-          <div className="rounded-2xl bg-slate-950/75 border border-slate-800 p-4 sm:p-5 space-y-4">
-            <div className="text-sm font-bold text-slate-200">
+          <div className="rounded-2xl bg-[#07180d]/85 border border-[#1d5b33]/70 p-4 sm:p-5 space-y-4">
+            <div className="text-sm font-bold text-[#ebd39f]">
               ช่วงตัวเลขสำหรับสุ่ม (เลขแรก - เลขสุดท้าย)
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-end">
               <div className="sm:col-span-5">
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   เลขแรก (เริ่มต้น)
                 </label>
                 <input
@@ -184,16 +184,16 @@ export function SettingsView({
                     setDraftStart(e.target.value.replace(/\D/g, ''));
                   }}
                   placeholder="เช่น 001"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-2xl font-black tracking-wider focus:outline-none focus:ring-2 focus:ring-ny-gold focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-xl bg-[#0b2715] border border-[#1d5b33] text-white font-mono text-2xl font-black tracking-wider focus:outline-none focus:ring-2 focus:ring-[#d0ad6b] focus:border-transparent"
                 />
               </div>
 
-              <div className="hidden sm:flex sm:col-span-1 items-center justify-center pb-3 text-slate-500 font-black text-2xl">
+              <div className="hidden sm:flex sm:col-span-1 items-center justify-center pb-3 text-[#d0ad6b]/60 font-black text-2xl">
                 —
               </div>
 
               <div className="sm:col-span-5">
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   เลขสุดท้าย (สิ้นสุด)
                 </label>
                 <input
@@ -206,14 +206,14 @@ export function SettingsView({
                     setDraftEnd(e.target.value.replace(/\D/g, ''));
                   }}
                   placeholder="เช่น 500"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-2xl font-black tracking-wider focus:outline-none focus:ring-2 focus:ring-ny-gold focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-xl bg-[#0b2715] border border-[#1d5b33] text-white font-mono text-2xl font-black tracking-wider focus:outline-none focus:ring-2 focus:ring-[#d0ad6b] focus:border-transparent"
                 />
               </div>
             </div>
 
             {/* Quick Presets */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs text-slate-400">ตัวอย่างช่วงเลข:</span>
+              <span className="text-xs text-slate-300">ตัวอย่างช่วงเลข:</span>
               {[
                 { s: '001', e: '100', pad: true },
                 { s: '001', e: '300', pad: true },
@@ -232,14 +232,14 @@ export function SettingsView({
                       setDraftPrize(config.prizeLabel ?? '');
                     }
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono border border-slate-700 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-[#144124] hover:bg-[#1d5b33] text-[#ebd39f] text-xs font-mono border border-[#d0ad6b]/30 transition-colors"
                 >
                   {preset.s} - {preset.e}
                 </button>
               ))}
             </div>
 
-            <label className="inline-flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer select-none pt-1">
+            <label className="inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer select-none pt-1">
               <input
                 type="checkbox"
                 checked={padDigitsInput}
@@ -247,21 +247,21 @@ export function SettingsView({
                   beginEdit();
                   setDraftPadDigits(e.target.checked);
                 }}
-                className="w-4 h-4 rounded border-slate-600 bg-slate-900 text-ny-gold focus:ring-ny-gold"
+                className="w-4 h-4 rounded border-[#1d5b33] bg-[#0b2715] text-[#d0ad6b] focus:ring-[#d0ad6b]"
               />
               <span>แสดงเลข 0 นำหน้าให้ครบหลักบนวงล้อ (เช่น 001, 042)</span>
             </label>
           </div>
 
           {/* Prize Name */}
-          <div className="rounded-2xl bg-slate-950/75 border border-slate-800 p-4 sm:p-5">
-            <label className="block text-sm font-bold text-slate-200 mb-2">
+          <div className="rounded-2xl bg-[#07180d]/85 border border-[#1d5b33]/70 p-4 sm:p-5">
+            <label className="block text-sm font-bold text-[#ebd39f] mb-2">
               ชื่อของรางวัลที่แสดงบนหน้าจอหลัก (ไม่บังคับ)
             </label>
             <div className="relative">
               <Gift
                 size={18}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ny-gold"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#d0ad6b]"
               />
               <input
                 type="text"
@@ -272,10 +272,10 @@ export function SettingsView({
                   setDraftPrize(e.target.value);
                 }}
                 placeholder="เช่น รางวัลที่ 1 • ทองคำ 1 บาท หรือเว้นว่างไว้"
-                className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-ny-gold focus:border-transparent"
+                className="w-full pl-11 pr-4 py-3 rounded-xl bg-[#0b2715] border border-[#1d5b33] text-white text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#d0ad6b] focus:border-transparent"
               />
             </div>
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-300/80 mt-2">
               ระบบจะแสดงชื่อรางวัลนี้บนหน้าจอสล็อตและบันทึกลงในรายการผู้ถูกรางวัลแต่ละรอบ
             </p>
           </div>
@@ -291,15 +291,15 @@ export function SettingsView({
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               type="submit"
-              className="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-3.5 px-5 rounded-xl bg-[#144124] hover:bg-[#1d5b33] text-white font-bold text-sm border border-[#d0ad6b]/35 transition-colors flex items-center justify-center gap-2"
             >
-              <Check size={18} className="text-emerald-400" />
+              <Check size={18} className="text-emerald-300" />
               <span>บันทึกการตั้งค่า</span>
             </button>
             <button
               type="button"
               onClick={() => applyAndSave(true)}
-              className="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#ebd39f] to-[#d0ad6b] hover:brightness-110 text-[#092011] font-black text-sm shadow-lg transition-all flex items-center justify-center gap-2"
             >
               <Maximize2 size={18} />
               <span>บันทึก &amp; เปิดหน้าจอสุ่มรางวัล</span>
@@ -309,10 +309,10 @@ export function SettingsView({
       </div>
 
       {/* Current Stats & Reset Card */}
-      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl backdrop-blur-md">
+      <div className="rounded-3xl bg-[#0a2313]/90 border border-[#1d5b33]/70 p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <Sparkles size={20} className="text-ny-gold" />
+            <Sparkles size={20} className="text-[#d0ad6b]" />
             <h3 className="text-base sm:text-lg font-bold text-white">
               สถานะการออกรางวัลปัจจุบัน
             </h3>
@@ -320,35 +320,35 @@ export function SettingsView({
           <button
             type="button"
             onClick={onGoToWinners}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-ny-gold hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#d0ad6b] hover:underline"
           >
             <Trophy size={14} /> ดู/เช็คเลขที่ถูกรางวัลทั้งหมด →
           </button>
         </div>
 
         <div className="grid grid-cols-3 gap-3 text-center mb-5">
-          <div className="rounded-xl bg-slate-950/75 border border-slate-800 py-3 px-2">
-            <div className="text-xs text-slate-400">ช่วงเลขทั้งหมด</div>
+          <div className="rounded-xl bg-[#07180d]/85 border border-[#1d5b33]/60 py-3 px-2">
+            <div className="text-xs text-slate-300">ช่วงเลขทั้งหมด</div>
             <div className="text-xl font-black text-white mt-0.5">
               {stats.total.toLocaleString()}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/75 border border-yellow-500/25 py-3 px-2">
-            <div className="text-xs text-amber-300/80">ถูกรางวัลแล้ว</div>
-            <div className="text-xl font-black text-ny-gold mt-0.5">
+          <div className="rounded-xl bg-[#07180d]/85 border border-[#d0ad6b]/35 py-3 px-2">
+            <div className="text-xs text-[#ebd39f]/80">ถูกรางวัลแล้ว</div>
+            <div className="text-xl font-black text-[#d0ad6b] mt-0.5">
               {winners.length.toLocaleString()}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/75 border border-emerald-500/25 py-3 px-2">
-            <div className="text-xs text-emerald-300/80">คงเหลือ</div>
-            <div className="text-xl font-black text-emerald-400 mt-0.5">
+          <div className="rounded-xl bg-[#07180d]/85 border border-emerald-500/30 py-3 px-2">
+            <div className="text-xs text-emerald-300/85">คงเหลือ</div>
+            <div className="text-xl font-black text-emerald-300 mt-0.5">
               {stats.remainingCount.toLocaleString()}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
-          <p className="text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#1d5b33]/60">
+          <p className="text-xs text-slate-300/80">
             หากต้องการเริ่มสุ่มรอบใหม่ทั้งหมด สามารถล้างรายชื่อเลขที่ออกรางวัลแล้วได้ที่นี่
           </p>
           <button
