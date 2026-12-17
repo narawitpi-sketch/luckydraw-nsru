@@ -45,7 +45,6 @@ export function SlotMachineView({
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isSpinning, setIsSpinning] = useState<boolean>(false);
-  const [leverPulled, setLeverPulled] = useState<boolean>(false);
   const [spinId, setSpinId] = useState<number>(0);
   const [targetNumber, setTargetNumber] = useState<number>(config.startNumber);
   const [hasConfirmedWin, setHasConfirmedWin] = useState<boolean>(false);
@@ -141,9 +140,6 @@ export function SlotMachineView({
     const cleanPrize = config.prizeLabel?.trim() || undefined;
     const nextRound =
       winners.reduce((m, w) => Math.max(m, w.round), 0) + 1;
-
-    setLeverPulled(true);
-    window.setTimeout(() => setLeverPulled(false), 700);
 
     playLeverSound(soundEnabled);
     stopTickLoop();
@@ -333,7 +329,7 @@ export function SlotMachineView({
           </div>
         )}
 
-        <div className="relative w-full max-w-5xl lg:pr-10">
+        <div className="relative w-full max-w-5xl">
           {/* Outer Arcade Cabinet */}
           <div className="relative rounded-[2.25rem] sm:rounded-[2.75rem] p-4 sm:p-7 lg:p-8 bg-gradient-to-b from-[#1d5a33] via-[#144124] to-[#0b2615] border-[5px] border-[#d0ad6b] shadow-[0_25px_90px_rgba(0,0,0,0.75),0_0_60px_rgba(208,173,107,0.25)]">
             {/* Top Marquee Sign */}
@@ -475,59 +471,6 @@ export function SlotMachineView({
               </button>
             </div>
           </div>
-
-          {/* Mechanical Slot Lever (Desktop/Projector) */}
-          <button
-            type="button"
-            onClick={handleSpin}
-            disabled={isSpinning || stats.remainingCount === 0}
-            aria-label="ดึงคันโยกสล็อต"
-            title="คลิกเพื่อดึงคันโยกสุ่มรางวัล (หรือกด Spacebar)"
-            className="hidden lg:flex items-center justify-center absolute -right-7 top-1/2 -translate-y-1/2 w-16 h-[260px] group disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {/* Pivot Socket attached to cabinet side */}
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-8 h-20 bg-gradient-to-r from-[#1d5a33] to-[#0b2615] rounded-r-xl border-2 border-[#d0ad6b]/65 shadow-lg flex items-center justify-center z-0">
-              <div className="w-3 h-12 bg-[#051209] rounded-full border border-[#d0ad6b]/25" />
-            </div>
-
-            {/* Lever Arm + Knob anchored at exact pivot center */}
-            <div className="relative w-14 h-[220px] flex justify-center z-10 pointer-events-none">
-              <motion.div
-                animate={
-                  leverPulled
-                    ? { scaleY: [1, 0.05, -0.85, 0.05, 1] }
-                    : { scaleY: 1 }
-                }
-                transition={{
-                  duration: 0.65,
-                  times: [0, 0.25, 0.5, 0.78, 1],
-                  ease: 'easeInOut',
-                }}
-                style={{ originY: 1 }}
-                className="absolute top-0 w-3.5 h-[110px] bg-gradient-to-r from-[#94a3b8] via-white to-[#cbd5e1] rounded-full shadow-md"
-              />
-              <motion.div
-                animate={
-                  leverPulled
-                    ? {
-                        y: [0, 105, 203.5, 105, 0],
-                        scale: [1, 1.18, 0.94, 1.12, 1],
-                      }
-                    : { y: 0, scale: 1 }
-                }
-                transition={{
-                  duration: 0.65,
-                  times: [0, 0.25, 0.5, 0.78, 1],
-                  ease: 'easeInOut',
-                }}
-                className="absolute -top-6 w-12 h-12 rounded-full bg-gradient-to-br from-[#f5e4bc] via-[#d0ad6b] to-[#8f6c2e] border-2 border-[#f5e4bc] shadow-[0_4px_18px_rgba(208,173,107,0.75)] group-hover:scale-110 transition-transform"
-              >
-                {!isSpinning && stats.remainingCount > 0 && !leverPulled && (
-                  <span className="absolute inset-0 rounded-full border-2 border-[#f5e4bc]/75 animate-ping opacity-35" />
-                )}
-              </motion.div>
-            </div>
-          </button>
         </div>
       </main>
 
