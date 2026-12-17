@@ -143,7 +143,7 @@ export function SlotMachineView({
       winners.reduce((m, w) => Math.max(m, w.round), 0) + 1;
 
     setLeverPulled(true);
-    window.setTimeout(() => setLeverPulled(false), 450);
+    window.setTimeout(() => setLeverPulled(false), 700);
 
     playLeverSound(soundEnabled);
     stopTickLoop();
@@ -352,6 +352,11 @@ export function SlotMachineView({
               {Array.from({ length: BULB_COUNT }).map((_, i) => (
                 <span
                   key={`top-bulb-${i}`}
+                  style={{
+                    animationDelay: isSpinning
+                      ? `${(i % 3) * 120}ms`
+                      : `${(i % 4) * 280}ms`,
+                  }}
                   className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full transition-all ${
                     isSpinning
                       ? i % 2 === 0
@@ -360,8 +365,8 @@ export function SlotMachineView({
                       : hasConfirmedWin
                       ? 'bg-[#f5e4bc] shadow-[0_0_14px_#ebd39f] animate-pulse'
                       : i % 2 === 0
-                      ? 'bg-[#ebd39f] shadow-[0_0_8px_#d0ad6b]'
-                      : 'bg-[#9e7c3e]/80'
+                      ? 'bg-[#ebd39f] shadow-[0_0_8px_#d0ad6b] animate-pulse'
+                      : 'bg-[#b58e49] shadow-[0_0_5px_#d0ad6b]/60 animate-pulse'
                   }`}
                 />
               ))}
@@ -390,6 +395,11 @@ export function SlotMachineView({
               {Array.from({ length: BULB_COUNT }).map((_, i) => (
                 <span
                   key={`bot-bulb-${i}`}
+                  style={{
+                    animationDelay: isSpinning
+                      ? `${(i % 3) * 120}ms`
+                      : `${((BULB_COUNT - 1 - i) % 4) * 280}ms`,
+                  }}
                   className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full transition-all ${
                     isSpinning
                       ? i % 2 === 1
@@ -398,8 +408,8 @@ export function SlotMachineView({
                       : hasConfirmedWin
                       ? 'bg-[#f5e4bc] shadow-[0_0_14px_#ebd39f] animate-pulse'
                       : i % 2 === 1
-                      ? 'bg-[#ebd39f] shadow-[0_0_8px_#d0ad6b]'
-                      : 'bg-[#9e7c3e]/80'
+                      ? 'bg-[#ebd39f] shadow-[0_0_8px_#d0ad6b] animate-pulse'
+                      : 'bg-[#b58e49] shadow-[0_0_5px_#d0ad6b]/60 animate-pulse'
                   }`}
                 />
               ))}
@@ -433,7 +443,7 @@ export function SlotMachineView({
                 type="button"
                 onClick={handleSpin}
                 disabled={isSpinning || stats.remainingCount === 0}
-                className={`relative w-full sm:w-auto min-w-[300px] sm:min-w-[380px] px-12 py-4 sm:py-5 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide transition-all flex items-center justify-center gap-3 ${
+                className={`relative overflow-hidden w-full sm:w-auto min-w-[300px] sm:min-w-[380px] px-12 py-4 sm:py-5 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide transition-all flex items-center justify-center gap-3 ${
                   stats.remainingCount === 0
                     ? 'bg-[#0b2514] text-slate-400 cursor-not-allowed border-b-4 border-[#051209]'
                     : isSpinning
@@ -441,8 +451,21 @@ export function SlotMachineView({
                     : 'bg-gradient-to-b from-[#f3dfb1] via-[#d0ad6b] to-[#b38c45] text-[#092011] border-b-[6px] border-[#755822] shadow-[0_12px_35px_rgba(208,173,107,0.42)] hover:brightness-110 active:translate-y-1 active:border-b-2'
                 }`}
               >
-                <Sparkles size={28} className={isSpinning ? 'animate-spin' : ''} />
-                <span>
+                {!isSpinning && stats.remainingCount > 0 && (
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ x: ['-140%', '260%'] }}
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      repeatDelay: 1.6,
+                      ease: 'easeInOut',
+                    }}
+                    className="pointer-events-none absolute inset-y-0 w-24 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                  />
+                )}
+                <Sparkles size={28} className={`relative z-10 ${isSpinning ? 'animate-spin' : ''}`} />
+                <span className="relative z-10">
                   {stats.remainingCount === 0
                     ? 'ออกรางวัลครบแล้ว!'
                     : isSpinning
@@ -460,22 +483,50 @@ export function SlotMachineView({
             disabled={isSpinning || stats.remainingCount === 0}
             aria-label="ดึงคันโยกสล็อต"
             title="คลิกเพื่อดึงคันโยกสุ่มรางวัล (หรือกด Spacebar)"
-            className="hidden lg:flex flex-col items-center absolute -right-4 top-1/2 -translate-y-1/2 group disabled:opacity-40 disabled:cursor-not-allowed"
+            className="hidden lg:flex items-center justify-center absolute -right-7 top-1/2 -translate-y-1/2 w-16 h-[260px] group disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <div className="w-8 h-20 bg-gradient-to-r from-[#1d5a33] to-[#0b2615] rounded-r-xl border-2 border-[#d0ad6b]/60 shadow-lg flex items-center justify-center">
-              <div className="w-2.5 h-12 bg-[#051209] rounded-full" />
+            {/* Pivot Socket attached to cabinet side */}
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-8 h-20 bg-gradient-to-r from-[#1d5a33] to-[#0b2615] rounded-r-xl border-2 border-[#d0ad6b]/65 shadow-lg flex items-center justify-center z-0">
+              <div className="w-3 h-12 bg-[#051209] rounded-full border border-[#d0ad6b]/25" />
             </div>
-            <motion.div
-              animate={{
-                rotateX: leverPulled ? 55 : 0,
-                y: leverPulled ? 48 : -82,
-              }}
-              transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-              className="origin-bottom flex flex-col items-center -mt-12"
-            >
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#f5e4bc] via-[#d0ad6b] to-[#8f6c2e] border-2 border-[#f5e4bc] shadow-[0_4px_18px_rgba(208,173,107,0.75)] group-hover:scale-110 transition-transform" />
-              <div className="w-3.5 h-32 bg-gradient-to-r from-[#cbd5e1] via-white to-[#94a3b8] rounded-b-full shadow" />
-            </motion.div>
+
+            {/* Lever Arm + Knob anchored at exact pivot center */}
+            <div className="relative w-14 h-[220px] flex justify-center z-10 pointer-events-none">
+              <motion.div
+                animate={
+                  leverPulled
+                    ? { scaleY: [1, 0.05, -0.85, 0.05, 1] }
+                    : { scaleY: 1 }
+                }
+                transition={{
+                  duration: 0.65,
+                  times: [0, 0.25, 0.5, 0.78, 1],
+                  ease: 'easeInOut',
+                }}
+                style={{ originY: 1 }}
+                className="absolute top-0 w-3.5 h-[110px] bg-gradient-to-r from-[#94a3b8] via-white to-[#cbd5e1] rounded-full shadow-md"
+              />
+              <motion.div
+                animate={
+                  leverPulled
+                    ? {
+                        y: [0, 105, 203.5, 105, 0],
+                        scale: [1, 1.18, 0.94, 1.12, 1],
+                      }
+                    : { y: 0, scale: 1 }
+                }
+                transition={{
+                  duration: 0.65,
+                  times: [0, 0.25, 0.5, 0.78, 1],
+                  ease: 'easeInOut',
+                }}
+                className="absolute -top-6 w-12 h-12 rounded-full bg-gradient-to-br from-[#f5e4bc] via-[#d0ad6b] to-[#8f6c2e] border-2 border-[#f5e4bc] shadow-[0_4px_18px_rgba(208,173,107,0.75)] group-hover:scale-110 transition-transform"
+              >
+                {!isSpinning && stats.remainingCount > 0 && !leverPulled && (
+                  <span className="absolute inset-0 rounded-full border-2 border-[#f5e4bc]/75 animate-ping opacity-35" />
+                )}
+              </motion.div>
+            </div>
           </button>
         </div>
       </main>
